@@ -142,9 +142,208 @@
 
 
 
+<!DOCTYPE html>
+<html lang="en">
 
 
 
+
+
+
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>Working Custom Glossary Example</title>
+    
+    <style>
+        .term-link {
+            color: #007bff;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #definition-popup {
+            display: none; /* Initially hidden */
+            position: absolute;
+            z-index: 1000;
+            max-width: 300px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 5px;
+        }
+        #popup-content {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+
+
+
+
+
+
+
+
+
+<h1><p style="font-size: 27px;">The creation of a new society</p></h1>
+
+<br>
+<br>
+
+
+
+
+
+<!-- ==== 1. PLACE FOR THE TWO TOCs (put near the top of <body>) ==== -->
+
+
+<div id="toc-para-container" style="margin-bottom:2rem;">
+  <h2 style="margin-bottom:0.5rem;">Table of Contents (Major Headings)</h2>
+  <div id="toc-para"></div>
+</div>
+
+
+
+
+<br>
+<br>
+
+
+<br>
+<br>
+
+<!-- Place this at the top, where your table of contents lives -->
+<nav id="table-of-contents">
+  <!-- your TOC markup -->
+  <!-- ... -->
+</nav>	
+
+<div id="toc-main-container" style="margin-bottom:2rem;">
+  <h2 style="margin-bottom:0.5rem;">Table of Contents (Minor Headings)</h2>
+  <div id="toc-main"></div>
+</div>
+
+
+<script>
+  // ------------------------------------------------------------
+  // CONFIGURATION
+  // ------------------------------------------------------------
+  const SECTION_HEADING_SELECTOR = `
+    section > strong, section > b,
+    article > strong, article > b,
+    div > strong, div > b,
+    main > strong, main > b,
+    body > strong, body > b
+  `.replace(/\s+/g, '');
+
+  const PARA_BOLD_SELECTOR = 'p strong, p b';   // <p><b>…</b></p>
+
+  // ------------------------------------------------------------
+  // HELPERS
+  // ------------------------------------------------------------
+  function makeId(text, idx) {
+    const base = text.toLowerCase()
+      .replace(/[^\w]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    let id = base || `item-${idx}`;
+    let counter = 1;
+    while (document.getElementById(id)) {
+      id = `${base}-${counter++}`;
+    }
+    return id;
+  }
+
+  function buildTOC(containerId, selector, titlePrefix = '') {
+    const container = document.getElementById(containerId);
+    const elements = document.querySelectorAll(selector);
+    if (!elements.length) {
+      container.innerHTML = '<em>No items found.</em>';
+      return;
+    }
+
+    const ol = document.createElement('ol');
+    ol.style.paddingLeft = '1.5rem';
+
+    elements.forEach((el, idx) => {
+      const text = el.textContent.trim();
+      if (!text) return;
+
+      // ---- Wrap in container (only once) ----
+      const parent = el.parentNode;
+      if (!parent.classList.contains('toc-container')) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'toc-container';
+        parent.insertBefore(wrapper, el);
+        wrapper.appendChild(el);
+      }
+
+      // ---- Assign ID ----
+      let id = el.id;
+      if (!id) {
+        id = makeId(text, idx);
+        el.id = id;
+      }
+
+      // ---- List item ----
+      const li = document.createElement('li');
+      li.style.margin = '0.2rem 0';
+
+      const a = document.createElement('a');
+      a.href = `#${id}`;
+      a.textContent = (titlePrefix ? `${titlePrefix} ` : '') + text;
+      a.style.textDecoration = 'none';
+      a.style.color = '#1a0dab';
+      a.onmouseover = () => a.style.textDecoration = 'underline';
+      a.onmouseout  = () => a.style.textDecoration = 'none';
+
+      li.appendChild(a);
+      ol.appendChild(li);
+    });
+
+    container.appendChild(ol);
+  }
+
+  // ------------------------------------------------------------
+  // RUN AFTER PAGE LOAD
+  // ------------------------------------------------------------
+  function initTOCs() {
+    buildTOC('toc-main', SECTION_HEADING_SELECTOR);
+    buildTOC('toc-para', PARA_BOLD_SELECTOR, '!');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTOCs);
+  } else {
+    initTOCs();
+  }
+</script>
+
+<!-- Optional: Style the containers -->
+<style>
+  .toc-container {
+    margin: 1.5rem 0;
+    padding: 0.5rem 0 0.5rem 0.8rem;
+    border-left: 4px solid #007bff;
+    background-color: #f8f9fa;
+    border-radius: 0 4px 4px 0;
+  }
+</style>
+
+
+
+
+
+
+
+
+<br>
+<br>
 
 
 <h1><p style="font-size: 27px;">The creation of a new society</p></h1>
@@ -220,10 +419,14 @@ one wishes to remove by doing something (an example of such a checklist/sheet ca
 [definición sound]
 
 <br>
+
+(English version=defining sound)
+
+<br>
 <br>
 
 
-In the new language that this society wishes to create, [Ukku
+In the new language that this society wishes to create, [itti
 language], there exists certain sounds that are always present at the
 start of a word. 
 
@@ -340,7 +543,7 @@ also needs to be made to be the official language of the new state.
 <br>
 
 
-In the new society every citizen has the right to housing. The extent of this benefit is purely determined by cost and what the [Ukku government]s and [Ukku parliament] decide on. However, most likely these housing units will have a net positive on the economy and will be low cost hostel units.
+In the new society every citizen has the right to housing. The extent of this benefit is purely determined by cost and what the [itti government]s and [itti parliament] decide on. However, most likely these housing units will have a net positive on the economy and will be low cost hostel units.
 
 <br>
 <br>
@@ -399,12 +602,15 @@ are expected to live in these facilities.
 
 
 [grupo sound]
+<br>
+(English=group sound)
+
 
 <br>
 <br>
 
 
-In the new official language of the state, the [Ukku language], sounds
+In the new official language of the state, the [itti language], sounds
 are divided into different categories by how they form together, to form syllables. 
 
 <br>
@@ -460,13 +666,13 @@ resorted to as a last resort, when all else fails .
 <br>
 
 
-[Land of Ukku]
+[Land of itti]
 
 <br>
 <br>
 
 
-The [Land of Ukku] is the name giving to the new society that this
+The [Land of itti] is the name giving to the new society that this
 document wishes to create.
 
 <br>
@@ -560,8 +766,8 @@ club]s are required to form these in order to make political decisions.
 <br>
 
 
-These are [seat]s in the [Ukku parliament]. [permanent seat]s are
-[seat]s that do not change which of the three [Ukku government]s
+These are [seat]s in the [itti parliament]. [permanent seat]s are
+[seat]s that do not change which of the three [itti government]s
 owns them or that has some minor control over them and can be used once
 per every vote.
 
@@ -655,7 +861,7 @@ Citizens either need to pay a fee to get a permit to be exempt from [revolutiona
 <br>
 
 
-A [seat] is equivalent to a vote in the [Ukku parliament]. The
+A [seat] is equivalent to a vote in the [itti parliament]. The
 number of [seat]s one has, determines the number of votes in which
 they can use to vote on a decision.
 
@@ -703,10 +909,10 @@ studying that [subject]. For example, once you learned how to do
 <br>
 
 
-These are [seat]s in the [Ukku parliament]. [temporary seat]s are
-[seat]s that change which [Ukku government] votes with them based on
-the vote. During one vote they may belong to one of the [Ukku
-government]s and then to another [Ukku government] during the next
+These are [seat]s in the [itti parliament]. [temporary seat]s are
+[seat]s that change which [itti government] votes with them based on
+the vote. During one vote they may belong to one of the [itti
+government]s and then to another [itti government] during the next
 vote. These [seat]s can be used once per every vote.
 
 <br>
@@ -716,15 +922,16 @@ vote. These [seat]s can be used once per every vote.
 <br>
 
 
-[Ukku day]
+[itti day]
 
 
 <br>
 <br>
 
 
-An [Ukku day] is 30 hours long and is the equivalent of a day used in
-the new society. In the new society, time is determined by [Ukku days]
+An [itti day] is 32 hours long (nornal hours) or in other words, each day is 8 hours longer than the sun.
+ This is the equivalent of a day used in
+the new society. In the new society, time is determined by [itti days]
 instead of normal 24 hour days.
 
 
@@ -736,14 +943,14 @@ instead of normal 24 hour days.
 <br>
 
 
-[Ukku Language]
+[itti Language]
 
 <br>
 <br>
 
 
 The new society has one official language and that language is a
-conlang. The name giving to this language is the [Ukku Language].
+conlang. The name giving to this language is the [itti Language].
 
 
 <br>
@@ -753,14 +960,14 @@ conlang. The name giving to this language is the [Ukku Language].
 <br>
 
 
-[Ukku Year]
+[itti Year]
 
 
 <br>
 <br>
 
 
-900 [Ukku day]s equals a [Ukku Year]
+900 [itti day]s equals a [itti Year]
 
 
 <br>
@@ -771,15 +978,15 @@ conlang. The name giving to this language is the [Ukku Language].
 <br>
 
 
-[Ukku government]
+[itti government]
 
 <br>
 <br>
 
 
-The [Ukku government] refers to the 3 [Ukku government]s that exist
+The [itti government] refers to the 3 [itti government]s that exist
 in the new society. The new society is divided into 3 time zones and
-each time zone has it's own [Ukku government]. They are the governments that run the country.
+each time zone has it's own [itti government]. They are the governments that run the country.
 
 <br>
 <br>
@@ -789,14 +996,14 @@ each time zone has it's own [Ukku government]. They are the governments that run
 <br>
 
 
-[Ukku parliament]
+[itti parliament]
 
 <br>
 <br>
 
 
-The [Ukku parliament] is a political organisation that allows the 3
-[Ukku government]s to make joined decisions where necessary.
+The [itti parliament] is a political organisation that allows the 3
+[itti government]s to make joined decisions where necessary.
 
 <br>
 <br>
@@ -813,7 +1020,7 @@ The [Ukku parliament] is a political organisation that allows the 3
 <br>
 
 
-These are [seat]s in the [Ukku parliament] that cannot be used once
+These are [seat]s in the [itti parliament] that cannot be used once
 per every vote, but instead once after a certain number of votes, after
 being used previously. In other words, after they have been used, one
 needs to wait for a few votes to pass before they are allowed to be used
@@ -1637,8 +1844,8 @@ and list what requirements are needed (e.g. costs involved etc)
 <br>
 
 
-5) create [Ukku Language] speakers: create a group online where
-people only communicate in the [Ukku Language] (the details of this
+5) create [itti Language] speakers: create a group online where
+people only communicate in the [itti Language] (the details of this
 language is explained later in the document)
 
 <br>
@@ -1817,7 +2024,7 @@ that they wish to live in.
 <br>
 
 
-<b>   the [Land of Ukku] (E1)</b>
+<b>   the [Land of itti] (E1)</b>
 
 <br>
 <br>
@@ -1827,13 +2034,13 @@ that they wish to live in.
 
 	
 The new society throughout this document will be referred to as the
-[Land of Ukku]
+[Land of itti]
 
 <br>
 <br>
 
 
-<b>   Units of measurement in the [Land of Ukku] (E2)</b>
+<b>   Units of measurement in the [Land of itti] (E2)</b>
 
 <br>
 <br>
@@ -1843,7 +2050,7 @@ The new society throughout this document will be referred to as the
 <br>
 
 
-In the [Land of Ukku] the official language is the [Ukku Language].
+In the [Land of itti] the official language is the [itti Language].
 This language has a number system build into it and that number system
 works on a base of 900. 
 
@@ -1851,9 +2058,9 @@ works on a base of 900.
 <br>
 
 
-Everything in the [Land of Ukku] is measured based on units
-of 900 (as opposed to units of 10.) For example, 900 [Ukku day]s to
-make up an [Ukku Year], 900 meters, etc. 
+Everything in the [Land of itti] is measured based on units
+of 900 (as opposed to units of 10.) For example, 900 [itti day]s to
+make up an [itti Year], 900 meters, etc. 
 
 <br>
 <br>
@@ -1901,7 +2108,7 @@ not say for two years or 3 km but literally translated will say for 2
 <br>
 
 
-To keep things simpler, the term [Ukku Year] will be used in this document when describing time. This is despite the fact that citizens would not refer to an [Ukku Year] but instead would refer to 900 days.
+To keep things simpler, the term [itti Year] will be used in this document when describing time. This is despite the fact that citizens would not refer to an [itti Year] but instead would refer to 900 days.
 
 <br>
 <br>
@@ -1917,21 +2124,32 @@ To keep things simpler, the term [Ukku Year] will be used in this document when 
 <br>
 
 
-1 [Ukku day] is 8 hours (normal hours) longer than a normal 24 hour day.
+An [itti day] is 32 hours long (norna
+l hours) or in other words, each day
+is 8 hours longer than the sun.
+ This is the equivalent of a day used
+ in
+the new society. In the new society,
+time is determined by [itti days]
+instead of normal 24 hour days.
+
+
+
+1 [itti day] is 8 hours (normal hours) longer than a normal 24 hour day.
 
 <br>
 <br>
 
 
- This means that an [Ukku day] is 8 hours out of sync with the sun/night. Due to this, people will both get to experience the day, dawn and night as part of their daily lives. The distinction between night workers and day workers will not exist.
+ This means that an [itti day] is 8 hours out of sync with the sun/night. Due to this, people will both get to experience the day, dawn and night as part of their daily lives. The distinction between night workers and day workers will not exist.
 
 <br>
 <br>
 
 
-People are expected to live based on this cycle, and have 10-12 hours to
-sleep and 20-22 hours to themselves. There exist three time zones within
-the [Land of Ukku], based upon when in the 30 hours days, they use for
+People are expected to live based on this cycle, and have 10 to 12 hours to
+sleep and 20 to 22 hours to themselves. There exist three time zones within
+the [Land of itti], based upon when in the 30 hours days, they use for
 sleeping. 
 
 
@@ -2031,7 +2249,7 @@ would be disconnected from a social safety net.
 <br>
 
 
-By removing these workers from society, the [Land of Ukku] manages to remove the social problems that come with this type of work.
+By removing these workers from society, the [Land of itti] manages to remove the social problems that come with this type of work.
 
 <br>
 <br>
@@ -2106,7 +2324,7 @@ governments that work independent to each other.
 <br>
 <br>
 
-There are 3 different time zones and therefore there are 3 different [Ukku government]s.
+There are 3 different time zones and therefore there are 3 different [itti government]s.
 
 <br>
 <br>
@@ -2122,7 +2340,7 @@ and you do not need to be a citizen either. Any person is eligible to be part of
 
 
 However, there are decisions that need to be made together (e.g. some
-foreign affairs that cannot be made individually by a single [Ukku
+foreign affairs that cannot be made individually by a single [itti
 government] alone, laws [which is the same law regardless of your time
 zone], working on common infrastructure projects etc )
 
@@ -2131,8 +2349,8 @@ zone], working on common infrastructure projects etc )
 <br>
 
 
-When it comes to these decisions there is the [Ukku parliament], which
-acts as a united body of the 3 [Ukku government]s to make decisions on
+When it comes to these decisions there is the [itti parliament], which
+acts as a united body of the 3 [itti government]s to make decisions on
 their behalf.
 
 <br>
@@ -2151,18 +2369,17 @@ their behalf.
 
 
 The traditional means of work would be Monday to Friday, 9 to 5. It
-would therefore be tempting that think that the [Land of Ukku] would
-share a similar system for it's 30 hour day.
+would therefore be tempting that think that the [Land of itti] would
+share a similar system for it's 32 hour day.
 
 <br>
 <br>
 
 
-However, this is not the case. Each time zone has 3 different working times, the first being 1.5 hours after the 10 hour sleeping period (and the work time is 3.5) hours
-long, the second being 3 hours after that (and the work time is for 3
+However, this is not the case. Each time zone has 3 different working times, the first being (32/30*1.5) hours after the (32/30*10)  hour sleeping period (and the work time is (32/30*3.5) hours
+long, the second being (32/30*3) hours after that (and the work time is for (32/30*3) 
 hours long), and last the third is 3.5 hours after that (and consist fo
-3.5 hours).
-
+(32/30*3.5) hours).
 
 <br>
 <br>
@@ -2218,14 +2435,14 @@ these 3 time periods in a day.
 
 
 These work times are further split into 2 sections, as workers get half
-of time off. A person works for 225 [Ukku day]s and then has the next
-225 [Ukku day]s off. 
+of time off. A person works for 225 [itti day]s and then has the next
+225 [itti day]s off. 
 
 <br>
 <br>
 
 
-Another person has off for 225 [Ukku day]s and starts working once the initial person starts their time off. That way there is always somebody to work.
+Another person has off for 225 [itti day]s and starts working once the initial person starts their time off. That way there is always somebody to work.
 
 <br>
 <br>
@@ -2240,7 +2457,7 @@ e.g. studying.
 <br>
 
 
-It is also worth noting that the traditional model requires that employees request holidays. This creates instability, which isn't good for the economy, as it requires further planning. With the work times in the [Land of Ukku] a worker will only get holiday time off work in exceptional circumstances, as they have 225 [Ukku day]s off for that period.
+It is also worth noting that the traditional model requires that employees request holidays. This creates instability, which isn't good for the economy, as it requires further planning. With the work times in the [Land of itti] a worker will only get holiday time off work in exceptional circumstances, as they have 225 [itti day]s off for that period.
 
 
 <br>
@@ -2257,7 +2474,7 @@ It is also worth noting that the traditional model requires that employees reque
 <br>
 
 
-In the [Land of Ukku] there exists a sheet listen all the sufferings
+In the [Land of itti] there exists a sheet listen all the sufferings
 in which people experience. When all these sufferings are fulfilled we
 live a happy life but when something is missing, it creates a whole/voi
 that people need to fill. 
@@ -2361,7 +2578,7 @@ likely that they will change positions.
 <br>
 
 
-When people list demands from the [Ukku government], it is expected
+When people list demands from the [itti government], it is expected
 that they will not identify issues on it's own (e.g. I need to have
 affordable housing costs) but make a statement and list the suffering
 behind it. 
@@ -2446,7 +2663,7 @@ All people in the society will be registered with 3 names once they havereceived
 
 
 The first name will be their legal name and can be anything which they
-choose, as long as it is applicable to the rules of the [Ukku language] (in regards to the rules for what words can exist and in regards to starting with the [definición sound] that is used for names).
+choose, as long as it is applicable to the rules of the [itti language] (in regards to the rules for what words can exist and in regards to starting with the [definición sound] that is used for names).
 
 
 <br>
@@ -2463,7 +2680,7 @@ theirs father's second surname.
 
 
 If their parent/parents only has on
-surname then that will be the one used. If these surnames are not from the [Ukku language], then they need to be converted by the rules for converting names of different languages.
+surname then that will be the one used. If these surnames are not from the [itti language], then they need to be converted by the rules for converting names of different languages.
 <br>
 <br>
 
@@ -2525,7 +2742,7 @@ Child: 'Katy Volant Einstein'
 <br>
 
 
-In the [Land of Ukku] the national language is the [Ukku language].
+In the [Land of itti] the national language is the [itti language].
 
 <br>
 <br>
@@ -2539,17 +2756,16 @@ other. Therefore 'linguistic ghettos' need to be prevented.
 <br>
 
 
-There are 3 reasons why the [Land of Ukku] needs the [Ukku language]
+There are 3 reasons why the [Land of itti] needs the [itti language]
 specifically
 
 <br>
 <br>
 
 
-1) the [Ukku language] acts as a completely neutral language. It s
-not part of any language family and therefore no favoritism exists. The
+1) Despite the fact that one itti word is pegged to one Spanish word,  the [itti language] acts as a completely neutral language. It is not part of any language family and therefore no favoritism exists. The
 native language you speak will not have a great impact on your ability
-to learn the [Ukku language]
+to learn the [itti language]
 
 <br>
 <br>
@@ -2578,23 +2794,27 @@ Also, due to the rules, one knows the nature of a new word that they've never se
 
 However, it should be noted that despite all this, their still exists
 some challenges involved with learning this language. One needs to hear
-the distinction between tones, nasal sounds and different 'R' and 'L'
+the distinction between different 'R' and 'L'
 sounds. However, this is the best way to create many sounds without the
 learner needing to learn all the different sounds of the language. 
+
+<br>
+<br>
+Tones have not been used in the language due to their complexity for speakers who are not accustomed to them. While a simple tone systen of 2 or 3 tones (of including a neutrol) is easy enough for non tonal languages to learn: the reality is that it prevented the language from being spocken quikly. Therefore larger words were chosen instead of tones.
 
 <br>
 <br>
 
 
 If a language has too little sounds, the words will need to get longer.
-Longer words are difficult for learners as they need to remember more.
+Longer words are difficult for learners unless simple in structure, like a Spanish systen, as they need to remember more. However, languages like Spanish require that the speaker talks quiker as words become longer.
 
 
 <br>
 <br>
 
 
-The language also does not use verbs in a traditional sense. Instead oneneeds to grasp the concept of imaging every word as a description, that
+The language also does not use verbs in a traditional sense. Instead one needs to grasp the concept of imaging every word as a description, that
 is describing something else. For example, describing something as 'cat
 like', instead of saying that it's a cat.
 
@@ -2644,7 +2864,7 @@ Therefore the language is important to protect and due to that fact that
 
 not many native speakers will exist globally, it runs the risk of being
 wiped out and replaced by another dominate global language. To prevent
-this from occurring, the [Ukku government]s and the [Ukku parliament], need to take proactive measures to ensure that the language is protected, and to ensure that it is also spoken internationally outside of the [Land of Ukku]. 
+this from occurring, the [itti government]s and the [itti parliament], need to take proactive measures to ensure that the language is protected, and to ensure that it is also spoken internationally outside of the [Land of itti]. 
 
 
 <br>
@@ -2664,8 +2884,8 @@ How extreme the measures will be, is determined by the risk posed to the languag
 <br>
 
 
-Computers science plays an essential role in the world around us and themore effective computers will get, the greater this role will be. In
-order to ensure progress, every citizen is expected to have an in-depth
+Computers science plays an essential role in the world around us and the more effective computers will get, the greater this role will be. In
+order to ensure progress, every citizen is expected to have an in-depthh
 knowledge of computer science. 
 
 <br>
@@ -2745,7 +2965,7 @@ operating system) is designed on the designers preferences, not on
 predetermined rules. [fantasy computing] does extent to the software
 level and as a result, software is either made from scratch to ensure
 that the rules are the same (e.g. creating an operating system purely
-for the [Land of Ukku]) or an alterations/modification is made to the
+for the [Land of itti]) or an alterations/modification is made to the
 software to tweak it slightly to fit in line with the logical rules of
 [fantasy computing] . 
 
@@ -2754,7 +2974,7 @@ software to tweak it slightly to fit in line with the logical rules of
 <br>
 
 
-For example, having windows but with the [Ukku
+For example, having windows but with the [itti
 language] and all logic of [fantasy computing].
 
 <br>
@@ -2786,7 +3006,7 @@ The following applies to all citizens
 <br>
 
 
--they have the right to live in the [Land of Ukku]
+-they have the right to live in the [Land of itti]
 
 <br>
 <br>
@@ -2804,7 +3024,7 @@ The following applies to all citizens
 <br>
 
 
--they have the right receive money from the [Ukku government] during
+-they have the right receive money from the [itti government] during
 currency creation, when living inside the territory (more on how this
 works later in the document)
 
@@ -2840,7 +3060,7 @@ their are two paths to citizenship
 <br>
 
 
-1. all citizens born in the [Land of Ukku] automatically get citizenship
+1. all citizens born in the [Land of itti] automatically get citizenship
 <br>
 <br>
 
@@ -2859,7 +3079,7 @@ following steps.
 <br>
 
 
-1: pass a language test to test if you can speak/understand the [Ukku
+1: pass a language test to test if you can speak/understand the [itti
 language].
 
 <br>
@@ -2870,14 +3090,14 @@ language].
 [national site] to look up laws and apply what you looked up. This is
 to determine that you will know the laws of the country (Later in the
 document it will be explained how citizens can look up any law that
-exists in the [Land of Ukku]).
+exists in the [Land of itti]).
 
 
 <br>
 <br>
 
 
-3: to spend a day service in the [Land of Ukku] to learn about how
+3: to spend a day service in the [Land of itti] to learn about how
 the national defense works, how to defend both yourself and your country
 <br>
 <br>
@@ -2885,13 +3105,13 @@ the national defense works, how to defend both yourself and your country
 
 in times of danger, and the procedure to [initiate a revolution]. The
 right to [initiate a revolution] is built into the rules of the [Land
-of Ukku] (this is described in more detail later in the document.)
+of itti] (this is described in more detail later in the document.)
 
 <br>
 <br>
 
 
-This is a 1 [Ukku day] training event. It also gives new citizens the
+This is a 1 [itti day] training event. It also gives new citizens the
 chance to meet the community and build connections, before they arrive.
 
 <br>
@@ -2899,7 +3119,7 @@ chance to meet the community and build connections, before they arrive.
 
 
 4: pay a random. This a financial cost but anybody has the choice to
-pay the money or to do 60 [Ukku day]s of service to the [Ukku
+pay the money or to do 60 [itti day]s of service to the [itti
 government]. During these 60 days, all expenses will be covered but you
 will be required to do work. 
 
@@ -3015,14 +3235,14 @@ from what stretch of life they come from.
 
 If anybody is a criminal then
 they can gain citizenship but need permission from their government to
-move and may still need to serve their prison time in the Land of Ukku
+move and may still need to serve their prison time in the Land of itti
 if allowed to leave.
 
 <br>
 <br>
 
 
-<b>   Visiting the [Land of Ukku] (E13)</b>
+<b>   Visiting the [Land of itti] (E13)</b>
 
 
 <br>
@@ -3034,7 +3254,7 @@ if allowed to leave.
 <br>
 
 
-All tourist or anybody visiting the [Land of Ukku] needs to first gain
+All tourist or anybody visiting the [Land of itti] needs to first gain
 citizenship before they are allowed to enter the country. Tourism is notan exception to this.
 
 
@@ -3076,19 +3296,19 @@ etc) and additional provisions may need to be made to assist them.
 <br>
 <br>
 
-<b>   How [Ukku parliament] make decisions (F1)</b>
+<b>   How [itti parliament] make decisions (F1)</b>
 
-As mentioned before, the [Land of Ukku] is a Union between 3 different
+As mentioned before, the [Land of itti] is a Union between 3 different
 time zones and therefore has three different governments, hence the 3
-[Ukku government]s. The three countries have the same laws and taxes.
+[itti government]s. The three countries have the same laws and taxes.
 
 <br>
 <br>
 
 
 
-These laws and taxes are determined by the [Ukku parliament]. The
-[Ukku parliament] is a means for the three governments to make joined
+These laws and taxes are determined by the [itti parliament]. The
+[itti parliament] is a means for the three governments to make joined
 decisions together. 
 
 
@@ -3096,23 +3316,23 @@ decisions together.
 <br>
 
 
-It works on a vote system. How the [Ukku government]s make their own decisions is decided by each of the
+It works on a vote system. How the [itti government]s make their own decisions is decided by each of the
 governments individually.
 
 <br>
 <br>
 
 
-The [Ukku parliament] is divided into 900 [permanent seat]s, 600
+The [itti parliament] is divided into 900 [permanent seat]s, 600
 [temporary seat]s and 600 [volatile seat]s
 
 <br>
 <br>
 
 
-Each of the 3 [Ukku government]s is allocated 200 [seat]s for
+Each of the 3 [itti government]s is allocated 200 [seat]s for
 voting. That makes up 600 [seat]s altogether. Then each of the 3
-[Ukku government]'s is allocated another 100 [seat]s each, in which
+[itti government]'s is allocated another 100 [seat]s each, in which
 they can have influence over. 
 
 <br>
@@ -3120,7 +3340,7 @@ they can have influence over.
 
 
 All [non governmental club coalition]s can choose to opt into voting with these [seat]s. However, after the
-[seat]s have been allocated to the [non governmental club coalition]s, the [Ukku government] can choose to remove any of [non governmental club coalition]'s, as long as no more than 75% of the total number of [non governmental club coalition]s groups who have opted in to vote, are excluded.
+[seat]s have been allocated to the [non governmental club coalition]s, the [itti government] can choose to remove any of [non governmental club coalition]'s, as long as no more than 75% of the total number of [non governmental club coalition]s groups who have opted in to vote, are excluded.
 
 <br>
 <br>
@@ -3133,9 +3353,9 @@ decided consecutively after every 9 votes.
 <br>
 
 
-The [Ukku government]s get 200 [temporary seat] each. If an [Ukku
+The [itti government]s get 200 [temporary seat] each. If an [itti
 government] chooses to vote with these, then the ownership of these
-seats go towards the other two [Ukku government]'s. 
+seats go towards the other two [itti government]'s. 
 
 <br>
 <br>
@@ -3147,7 +3367,7 @@ Seats cannot be split in half, so only even numbers of these seats can be voted 
 <br>
 
 
-Each [Ukku government] also gets 200 [volatile seat]s each, 600 altogether. These can only be used once. They will only be able to use it again after doing a further 90 votes, after the vote in which they made use of such a [seat]. 
+Each [itti government] also gets 200 [volatile seat]s each, 600 altogether. These can only be used once. They will only be able to use it again after doing a further 90 votes, after the vote in which they made use of such a [seat]. 
 
 <br>
 <br>
@@ -3169,42 +3389,42 @@ For this reason it may be wise to use these only for what is important, not to u
 <br>
 
 
-Firstly, a vote is done from the 900 [permanent seat] seats. Then after the result is determined, the [Ukku government]s have the chance to make use of [temporary seat]s if they wish. 
+Firstly, a vote is done from the 900 [permanent seat] seats. Then after the result is determined, the [itti government]s have the chance to make use of [temporary seat]s if they wish. 
 
 
 <br>
 <br>
 
 
-The process is not a hidden, and the other [Ukku government]s can respond to the [temporary seat]s by using their own. The only thing in which an [Ukku government] cannot do is to retract [seat]s once they have
+The process is not a hidden, and the other [itti government]s can respond to the [temporary seat]s by using their own. The only thing in which an [itti government] cannot do is to retract [seat]s once they have
 used them. 
 
 <br>
 <br>
 
 
-For example, if the other [Ukku government] decides to respond to [temporary seat]s used, by using their own [temporary seat]s, the initial [Ukku government] cannot retract the [temporary seat]s that they had just used.
+For example, if the other [itti government] decides to respond to [temporary seat]s used, by using their own [temporary seat]s, the initial [itti government] cannot retract the [temporary seat]s that they had just used.
 
 
 <br>
 <br>
 
 
-When [temporary seat]s are used, it then goes to the other two [Ukku
-government]s, as long as the combined total number of [temporary seat]s used by the 3 [Ukku government]s is not greater than 300. 
+When [temporary seat]s are used, it then goes to the other two [itti
+government]s, as long as the combined total number of [temporary seat]s used by the 3 [itti government]s is not greater than 300. 
 
 <br>
 <br>
 
 
 If the number of [temporary seat]s is greater than used 300, then 150 o
-the [temporary seat]s all go to the [Ukku government]/[Ukku government]s that has the most [seat]s voting in the decision that did not occur (in other words the losing party/parties). 
+the [temporary seat]s all go to the [itti government]/[itti government]s that has the most [seat]s voting in the decision that did not occur (in other words the losing party/parties). 
 
 <br>
 <br>
 
 
-The remaining left over [seat]s will be split evenly between all the parties, with any remainder that cannot be divided, going to again, the [Ukku government]/[Ukku government]s that has the most [seat]s voting in
+The remaining left over [seat]s will be split evenly between all the parties, with any remainder that cannot be divided, going to again, the [itti government]/[itti government]s that has the most [seat]s voting in
 the decision that did not occur. 
 
 <br>
@@ -3229,7 +3449,7 @@ voting has been finalised.
 
 
 Before the results are finalised, there exists one more opportunity to
-change the result. At this moment the [Ukku government]s have a change
+change the result. At this moment the [itti government]s have a change
 to use their [volatile seat]s.
 
 
@@ -3237,9 +3457,9 @@ to use their [volatile seat]s.
 <br>
 
 
-Each [Ukku government] has 200 of
+Each [itti government] has 200 of
 them. They can use as many of them as they feel appropriate. Again the
-process is not a hidden, and the other [Ukku government]s can respond
+process is not a hidden, and the other [itti government]s can respond
 to the [volatile seat]s by using their own. 
 
 <br>
@@ -3247,7 +3467,7 @@ to the [volatile seat]s by using their own.
 
 
 The only thing in which an
-[Ukku government] cannot do is to retract [volatile seat]s once they
+[itti government] cannot do is to retract [volatile seat]s once they
 has used them. All [volatile seat]s that have been used, remain frozen
 for 90 votes afterwards. That means that they cannot be used during
 those voting times.
@@ -3279,14 +3499,14 @@ vote therefore determines who [temporary seat]s belong to and which
 
 
 For any of the seats above there is an option to opt out of a vote, so
-that the [seat] does not vote at all. For example, the [Ukku government] may choose to vote with only 100 [seat]s of it's [permanent seat]s, instead of all 200 or they may choose not to vote with any [seat]s at all.
+that the [seat] does not vote at all. For example, the [itti government] may choose to vote with only 100 [seat]s of it's [permanent seat]s, instead of all 200 or they may choose not to vote with any [seat]s at all.
 
 
 <br>
 <br>
 
 
-<b>   The order bills are voted into [Ukku parliament] (F3)</b>
+<b>   The order bills are voted into [itti parliament] (F3)</b>
 
 
 <br>
@@ -3298,7 +3518,7 @@ that the [seat] does not vote at all. For example, the [Ukku government] may cho
 <br>
 
 
-[Ukku parliament] only has one power and that is to vote on proposal
+[itti parliament] only has one power and that is to vote on proposal
 brought to it. Only binary proposals will be accepted to it (proposals
 with a yes/no answer).
 
@@ -3307,8 +3527,8 @@ with a yes/no answer).
 
 
 Proposals can be suggested and written up by any public person/entity
-inside or outside the [Land of Ukku]. However, only two bodies have
-the power to authorise proposals. These two are any of the [Ukku
+inside or outside the [Land of itti]. However, only two bodies have
+the power to authorise proposals. These two are any of the [itti
 government]s and any of the [non governmental club coalition]s.
 
 
@@ -3326,8 +3546,8 @@ on.
 
 
 The ideal of the 30 number is to be 15 proposals authorised from
-[non governmental club coalition]s, 5 from one of the [Ukku government]s, 5 from another [Ukku government] and 5 from the last
-[Ukku government].
+[non governmental club coalition]s, 5 from one of the [itti government]s, 5 from another [itti government] and 5 from the last
+[itti government].
 
 <br>
 <br>
@@ -3341,7 +3561,7 @@ When the list has reached 30 and is out of sink with such an ideal ratio
 
 (which it probably will be), favor is giving to whoever will bring back
 the balance. For example, if 20 out of 30 authorised proposals are made
-from the [Ukku government], then the next a [non governmental club
+from the [itti government], then the next a [non governmental club
 coalition] gets first priority when it comes towards authorising a new
 proposal.
 
@@ -3390,17 +3610,17 @@ However, as soon as another voting for the previous proposal, is able to begin a
 <br>
 
 
-Any of the 3 [Ukku government]s can start an emergency vote, this is
+Any of the 3 [itti government]s can start an emergency vote, this is
 only intended in times of emergency and is not intended to be used in
-normal times. Such a vote can only be done by each of the [Ukku
-government]s once every 1'800 [Ukku day]s.
+normal times. Such a vote can only be done by each of the [itti
+government]s once every 1'800 [itti day]s.
 
 
 <br>
 <br>
 
 
-<b>   Different departments of the [Ukku parliament] (F4)</b>
+<b>   Different departments of the [itti parliament] (F4)</b>
 
 
 <br>
@@ -3411,9 +3631,9 @@ government]s once every 1'800 [Ukku day]s.
 <br>
 
 
-There exists six separate departments of the [Ukku parliament]. They
-are separate from the [Ukku parliament] but are designed to assist the
-[Ukku parliament]. They help the [Ukku parliament] to function
+There exists six separate departments of the [itti parliament]. They
+are separate from the [itti parliament] but are designed to assist the
+[itti parliament]. They help the [itti parliament] to function
 correctly. Three of these departments are legal (involved with dealing
 with the law) and three are not.
 
@@ -3434,7 +3654,7 @@ with the law) and three are not.
 <br>
 
 
-they help to finalise into law the drafts put forward by both [Ukku
+they help to finalise into law the drafts put forward by both [itti
 parliament] and the [non governmental club coalition]s. More detail
 of this process is described later in this document, where the process
 of creating new laws/changing laws, is explained
@@ -3473,7 +3693,7 @@ and their overhaul effects.
 <br>
 
 
-They help the law creating process together with both [Ukku
+They help the law creating process together with both [itti
 parliament] and the [non governmental club coalition]s. Again, detail
 of this process is described later in this document, where the process
 of creating new laws/changing laws, is explained
@@ -3495,10 +3715,10 @@ of creating new laws/changing laws, is explained
 
 
 these include things like roads, water tanks etc. Some public
-infrastructure/services will be owned by a single [Ukku government]
+infrastructure/services will be owned by a single [itti government]
 (e.g. a government may create a school where it deems this to be
 important) but some other public infrastructure/services will require
-cooperation between the three [Ukku government]s. For this there
+cooperation between the three [itti government]s. For this there
 exists this department to manage how these are built.
 
 <br>
@@ -3512,7 +3732,7 @@ exists this department to manage how these are built.
 
 
 determines what is true/facts, determined by the experts in those
-fields. The idea behind this is for the [Ukku government]s and [Ukku parliament] to make informed decisions
+fields. The idea behind this is for the [itti government]s and [itti parliament] to make informed decisions
 even when dealing with topics outside of their realm of knowledge. 
 
 <br>
@@ -3535,7 +3755,7 @@ politicians do.
 
 
 this department is responsible for ensuring that voting is done fairly as of
-the rules in [Ukku parliament] and ensures that open debate occurs.
+the rules in [itti parliament] and ensures that open debate occurs.
 They ensure that different sides can listen and discuss with one
 another, as well as ensuring the general public can contribute to these
 debates as much as possible.
@@ -3556,12 +3776,12 @@ debates as much as possible.
 <br>
 
 
-[Ukku parliament] has the full authority over these departments. They
+[itti parliament] has the full authority over these departments. They
 are expected to create systems to allow these departments to run by
 themselves. However, they aren't legally required to create such
 systems. They can remove anyone or add anyone to these departs as they
 see fit. This obviously needs to be done by a yes/no proposal voted by
-the [Ukku parliament].
+the [itti parliament].
 
 <br>
 <br>
@@ -3578,10 +3798,10 @@ the [Ukku parliament].
 <br>
 
 
-One of the fundamental concepts of the [Land of Ukku] is the idea of
+One of the fundamental concepts of the [Land of itti] is the idea of
 transparency. Secrete/classified documents are frowned upon and aren't
-allowed at all for big businesses, big organisations, [Ukku
-parliament], the departments of the [Ukku parliament] and the [Ukku
+allowed at all for big businesses, big organisations, [itti
+parliament], the departments of the [itti parliament] and the [itti
 governments]. 
 
 
@@ -3591,8 +3811,8 @@ governments].
 
 They instead need to have all such information accessible
 to the public. The exact details that apply to big businesses and big
-organisations can be found later in this document. For [Ukku
-parliament], the departments of the [Ukku parliament] and the [Ukku
+organisations can be found later in this document. For [itti
+parliament], the departments of the [itti parliament] and the [itti
 government]s, any meetings that occur need to be recorded on a video
 format and audio format. These recordings need to be accessible to the
 public. All documentation must also be made public. 
@@ -3606,8 +3826,8 @@ This even applies tomeetings with other countries, no meeting may be private and
 documentation either. To do so would be to break the law. If it is
 crucial to have talks behind closed doors, then a third party may be
 used to do so. However, all talks/information that the third party
-provides/has with the [Ukku government], [Ukku parliament] or the
-departments of the [Ukku parliament], again need to be accessible to
+provides/has with the [itti government], [itti parliament] or the
+departments of the [itti parliament], again need to be accessible to
 the public.
 
 <br>
@@ -3622,8 +3842,8 @@ accessible.
 
 
 Any work time that occurs, also needs to be recorded. For
-example, if a vote takes place in [Ukku parliament] then the video of
-that needs to be made public. When an official of [Ukku government]
+example, if a vote takes place in [itti parliament] then the video of
+that needs to be made public. When an official of [itti government]
 starts work they need to be recorded from start to finish.
 
 
@@ -3722,7 +3942,7 @@ All of the 'public information' mentioned above is accessible via a
 [national site] that is accessible to anyone of the public via the
 internet. On the [national site], you will find the videos, audio,
 documents etc, as well as all other publicly accessible information in
-regards to companies, [non governmental club coalition]s, [Ukku
+regards to companies, [non governmental club coalition]s, [itti
 governments] etc. 
 
 
@@ -3875,7 +4095,7 @@ user is giving the option to say if they want to opt in or out of these,or to le
 <br>
 
 
-All voting by [Ukku parliament] can be done remotely. There is no need
+All voting by [itti parliament] can be done remotely. There is no need
 for the voters to be together in the same room, as long as a video of
 the voting is taken place once it occurs. Transparency still needs to bewithheld when working from a distance.
 
@@ -3883,11 +4103,11 @@ the voting is taken place once it occurs. Transparency still needs to bewithheld
 <br>
 
 
-The [Ukku government] can live anywhere in the globe and no
-requirement of citizenship for them to be an [Ukku government].
+The [itti government] can live anywhere in the globe and no
+requirement of citizenship for them to be an [itti government].
 However, it is unlikely that someone without citizenship will end up
-being part of an [Ukku government]. The same holds true for all of the
-[Ukku parliament] departments.
+being part of an [itti government]. The same holds true for all of the
+[itti parliament] departments.
 
 <br>
 <br>
@@ -3895,7 +4115,7 @@ being part of an [Ukku government]. The same holds true for all of the
 
 To be part of a [non governmental club] or to form one, you do require
 citizenship. However, you do not need to be living within the [Land of
-Ukku] and can do all operations remotely. The only exception to this
+itti] and can do all operations remotely. The only exception to this
 are the certain regions represented by a [non governmental club],
 these are described in greater detail later in the document. To ensure
 that these clubs are representative of their community, you have to livewithin that community to be a part of those clubs.
@@ -3996,7 +4216,7 @@ If a public official keeps changes their opinions to match his goals, hewill los
 
 
 The idea of public officials doing speeches is frowned upon in the
-[Land of Ukku]. Instead, they are expected to give presentations.
+[Land of itti]. Instead, they are expected to give presentations.
 Presentations make use of visual aids, which helps for a wider audience
 to understand what has been said and allows for more factual content to
 be added. It becomes easier to digest information. 
@@ -4082,7 +4302,7 @@ perform talks effectively, it is important to lay all intentions/desiresout on t
 
 
 This is not easy to do, as it is likely that the exposing of such intentions/desires, will result in negative impacts for the parties involved. Therefore it
-is the responsibility of the [Ukku government] to conduct an
+is the responsibility of the [itti government] to conduct an
 investigation to expose such intentions/desires, so that all future talks going forward can be conducted effectively.
 
 
@@ -4090,7 +4310,7 @@ investigation to expose such intentions/desires, so that all future talks going 
 <br>
 
 
-As mentioned previously, all activities of the [Ukku government]s
+As mentioned previously, all activities of the [itti government]s
 needs to be completely transparent. That means that any investigations
 into the intentions/desires of a party involved, needs to be public.
 
@@ -4099,7 +4319,7 @@ into the intentions/desires of a party involved, needs to be public.
 
 
 This is tricky, as it allows the other party to sabotage investigations
-in real time. There are three option the [Ukku government] can use to
+in real time. There are three option the [itti government] can use to
 counteract for this.
 
 <br>
@@ -4157,7 +4377,7 @@ become more developed, making them more effective.
 
 
 Domestic policy takes preference to international affairs. The [Land of
-Ukku] needs to ensure that it is well functioning internally, before it
+itti] needs to ensure that it is well functioning internally, before it
 is to concern its self with international affairs. It should remain
 neutral to international politics, if it is facing internal difficulties.
 
@@ -4177,7 +4397,7 @@ ourselves for it' etc
 
 
 This creates an environment of accountability, instead of scapegoating
-things that the [Land of Ukku] has not control over.
+things that the [Land of itti] has not control over.
 
 
 <br>
@@ -4220,7 +4440,7 @@ right to be able to say whatever you wish.
 <br>
 
 
-There is no freedom of speech in the [Land of Ukku] and freedom of
+There is no freedom of speech in the [Land of itti] and freedom of
 expression exists to some extent, but there exists two exceptions.
 
 <br>
@@ -4278,7 +4498,7 @@ be achieved. The following is illegal for anyone to do
 
 
 1) one cannot command that anyone break a currently enforced law of the
-[Land of Ukku] (e.g. putting up a poster telling you to	 steal things)
+[Land of itti] (e.g. putting up a poster telling you to	 steal things)
 
 <br>
 <br>
@@ -4371,7 +4591,7 @@ Threatening becomes worse than the crime itself
 <br>
 
 
-The [Land of Ukku] will have certain objectives, in which it may need
+The [Land of itti] will have certain objectives, in which it may need
 to resort to using it's power. However, power should be viewed like
 money, the more you spend it the less of it you have. 
 
@@ -4379,14 +4599,14 @@ money, the more you spend it the less of it you have.
 <br>
 
 
-Therefore, instead the rulers of the [Land of Ukku] need to be strategic in their decision making. They should only use power where necessary and use the intimidation of power, in other circumstances. 
+Therefore, instead the rulers of the [Land of itti] need to be strategic in their decision making. They should only use power where necessary and use the intimidation of power, in other circumstances. 
 
 
 <br>
 <br>
 
 
-For instance, if the [Land of Ukku] has the power to crash an economy (e.g. has a resource it can flood the market with, to disrupt prices) then it is better for this to be known and not seen. They should use threats, only when needed and with clearly defined objectives expected to be achieved by making such a threat. For to flood the market price, in this example, will only result in distrust from the market. 
+For instance, if the [Land of itti] has the power to crash an economy (e.g. has a resource it can flood the market with, to disrupt prices) then it is better for this to be known and not seen. They should use threats, only when needed and with clearly defined objectives expected to be achieved by making such a threat. For to flood the market price, in this example, will only result in distrust from the market. 
 
 <br>
 <br>
@@ -4408,7 +4628,7 @@ The market (hence the people dependent on that market) will look for alternative
 <br>
 
 
-The [Ukku parliament] departments and the [Ukku Governments] should
+The [itti parliament] departments and the [itti Governments] should
 create systems to help them. Part of their job is to create
 systems/rules to follow, that describe what needs to be done and who
 needs to do what. Once systems exist, they can be worked upon and
@@ -4418,7 +4638,7 @@ improved on.
 <br>
 
 
-It also allows the public to criticise and improve the [Land of Ukku], as they have something to work with. They can see what went wrong and what to fix. With time, the systems should get better and more structured.
+It also allows the public to criticise and improve the [Land of itti], as they have something to work with. They can see what went wrong and what to fix. With time, the systems should get better and more structured.
 
 <br>
 <br>
@@ -4469,7 +4689,7 @@ importance than the goal in which they are at odds with each other for (the reas
 <br>
 
 
-It is important that the [Land of Ukku] has power at it's disposal, as to use that power to force other countries, or entities/people inside it, to work on a shared goal. This concept applies to the rulers themselves. If conflict/tension occurs, it needs to be resolved.
+It is important that the [Land of itti] has power at it's disposal, as to use that power to force other countries, or entities/people inside it, to work on a shared goal. This concept applies to the rulers themselves. If conflict/tension occurs, it needs to be resolved.
 
 <br>
 <br>
@@ -4543,7 +4763,7 @@ extreme conditions.
 <br>
 
 
-If the consequences of not doing so can be clearly identified for [Land of Ukku] and where other means of negotiations and talks can clearly be shown to have been implemented and failed, thenproxy wars may be resorted to.
+If the consequences of not doing so can be clearly identified for [Land of itti] and where other means of negotiations and talks can clearly be shown to have been implemented and failed, thenproxy wars may be resorted to.
 
 
 <br>
@@ -4588,7 +4808,7 @@ and discourage destructive passive income.
 <br>
 
 
-The job of the [Ukku government]s is not to interfere with the
+The job of the [itti government]s is not to interfere with the
 economy. Their job is to create an environment that allows the economy
 to be sustained. If the government has a concern, rather than changing
 the rules of this environment (therefore harming it) they are expected
@@ -4674,7 +4894,7 @@ and people don't have the savings to depend on.
 
 The spirits/investor confidence cannot be the influencing factor to
 determine the health of the economy. The state has a responsibility to
-ensure stability. The job of the rulers of the [Land of Ukku] is to
+ensure stability. The job of the rulers of the [Land of itti] is to
 create an economy that unharmed by speculation. The economy needs to
 instead be, focused on contributing value to others.
 
@@ -4693,7 +4913,7 @@ crashes occur.
 <br>
 
 
-While times are good, it is the responsibility of the [Ukku
+While times are good, it is the responsibility of the [itti
 Government]s to build a separate system to fall back on. This system
 needs to be independent/detached from the complications involved with a
 normal economy. During a crash, this should allow people to live a
@@ -4704,7 +4924,7 @@ begins to recover.
 <br>
 
 
-During a recession, it is the job of the [Ukku Government]s, to cut
+During a recession, it is the job of the [itti Government]s, to cut
 it's loses and decrease spending. This is both to save money in hard
 times and to remove air from the financial fire. By cutting the cash
 flow (hence reducing the amount of spending that exists in an economy),
@@ -4850,7 +5070,7 @@ divide ourselves into ideological teams of a tribal mentality.
 <br>
 
 
-It therefore the job of the [Ukku government]s, the public and the
+It therefore the job of the [itti government]s, the public and the
 [non governmental club]s, to create rules to determine how this
 philosophy will be enforced. Thus, therefore making it a reality.
 
@@ -4872,7 +5092,7 @@ possession by the parents or care givers.
 <br>
 
 
-However, the [Land of Ukku] deviates from this tradition. Children are
+However, the [Land of itti] deviates from this tradition. Children are
 instead, owned by the state, until the age that they become aware of
 their own independence.
 
@@ -4936,7 +5156,7 @@ Too much isolation ofkids, can result in them only hanging out within their own 
 <br>
 
 
-It is the job of the [Ukku government]s and the [non governmental
+It is the job of the [itti government]s and the [non governmental
 club]s, to ensure that any restriction of age is limited. Encouraging
 all aged events, over those restricted ones, is better. 
 
@@ -5003,8 +5223,8 @@ country stands for.
 <br>
 
 
-In order to stop such stupidity from existing, the [Ukku government]s
-and [Ukku parliament] have the right to deliberately make people's
+In order to stop such stupidity from existing, the [itti government]s
+and [itti parliament] have the right to deliberately make people's
 lives unpleasant. This is to be done until they learn to start believin
 in a more appropriate belief system. Violence should not be used, but
 unpleasant design in infrastructure, as well as creating rules that are
@@ -5025,7 +5245,7 @@ the public politically involved again.
 <br>
 
 
-In the [land of Ukku] there exist [non governmental club]s. These
+In the [land of itti] there exist [non governmental club]s. These
 are groups intended to be created with a public purpose or interest in
 mind. Whether political or a-political in nature, they will need to havesome purpose for their existence. They are expected to work towards thatpurpose. 
 
@@ -5059,7 +5279,7 @@ socialise around interests that are important to them.
 <br>
 
 
-In the [Land of Ukku], all citizens have the right (whether they live
+In the [Land of itti], all citizens have the right (whether they live
 abroad or not) to register a draft to form a [non governmental club].
 In order for a club to be formed, a draft first needs to be registered by an individual. They will decide on the purpose of the club and then a
 unique number will be assigned to it. This unique number is used to
@@ -5145,7 +5365,7 @@ Members start playing a more fundamental role when it comes to running
 
 In order to have political influence, a [non governmental club] needs
 to join a [non governmental club coalition] or together with other
-[non governmental club]s, create a [non governmental club coalition]. Such [non governmental club coalition]s get voting rights in parliament, the ability to change/make laws (the process for this will be explained later in the document) and may get other political benefits that will determined by the [Ukku Government]s and [Ukku parliament].
+[non governmental club]s, create a [non governmental club coalition]. Such [non governmental club coalition]s get voting rights in parliament, the ability to change/make laws (the process for this will be explained later in the document) and may get other political benefits that will determined by the [itti Government]s and [itti parliament].
 
 <br>
 <br>
@@ -5229,7 +5449,7 @@ choose to vote yes, no or choose not to vote at all.
 <br>
 
 
-When it comes to voting in parliament, if the [non governmental club coalition] chooses to participate, then it is compulsory for the vote to be done on the question that is being asked in [Ukku parliament]. After a yes/no has been concluded, then it is compulsory with [Ukku parliament] votes, that another vote is done to determine if a refrain from vote should take place (meaning that the [non governmental club coalition] in
+When it comes to voting in parliament, if the [non governmental club coalition] chooses to participate, then it is compulsory for the vote to be done on the question that is being asked in [itti parliament]. After a yes/no has been concluded, then it is compulsory with [itti parliament] votes, that another vote is done to determine if a refrain from vote should take place (meaning that the [non governmental club coalition] in
 question will instead choose not to vote)
 
 <br>
@@ -5256,7 +5476,7 @@ up to the members to decide what changes must occur.
 
 
 It is likely that many [non governmental club coalition]s will not
-vote in most votes done in the [Ukku parliament]. This is because it
+vote in most votes done in the [itti parliament]. This is because it
 may be outside of their purpose for existing. For example, a group of
 art [non governmental club]s may come together to form a [non
 governmental club coalition] with the aim of promoting art and
@@ -5272,7 +5492,7 @@ Therefore they will have no interest in voting in something like whether aid nee
 <br>
 
 
-<b>   Voting of [non governmental club]s in the [Ukku parliament] (F31)</b>
+<b>   Voting of [non governmental club]s in the [itti parliament] (F31)</b>
 
 <br>
 <br>
@@ -5282,7 +5502,7 @@ Therefore they will have no interest in voting in something like whether aid nee
 <br>
 
 
-For everything that the [Ukku parliament] vote on, each of the [non
+For everything that the [itti parliament] vote on, each of the [non
 governmental club]s are giving the option to participate in a separate
 vote, that has no political consequences. Each [non governmental club]
 is the giving option to vote yes or no and the total number votes is
@@ -5364,7 +5584,7 @@ portion of the money to go to.
 <br>
 
 
-The ideal would be for every citizen in the [Land of Ukku] to choose
+The ideal would be for every citizen in the [Land of itti] to choose
 things that they are passionate about and contribute this tax portion to those.
 
 <br>
@@ -5548,7 +5768,7 @@ of the [non governmental club].
 
 
  The vote for the 30 members is don
-every 30 [Ukku day]s. When a yes/no vote is voting on, the members need to be informed on what they are voting on. There needs to be much debate and discussion between the members, before voting begins.
+every 30 [itti day]s. When a yes/no vote is voting on, the members need to be informed on what they are voting on. There needs to be much debate and discussion between the members, before voting begins.
 
 <br>
 <br>
@@ -5570,15 +5790,15 @@ This process is deliberately designed to be slow, resulting in more long term de
 <br>
 
 
-The only exception to this, is voting for [Ukku parliament]. The
-decision to participate or not, in a [Ukku parliament] vote is determined by one vote. 
+The only exception to this, is voting for [itti parliament]. The
+decision to participate or not, in a [itti parliament] vote is determined by one vote. 
 
 
 <br>
 <br>
 
 
-For actual voting in [Ukku parliament], one vote is done and then another vote is done. If the two votes contradict each other, then a third final vote needs to be done. After a result is determined, then a final vote is done to determine whether the [non governmental club] should choose to not vote at all.
+For actual voting in [itti parliament], one vote is done and then another vote is done. If the two votes contradict each other, then a third final vote needs to be done. After a result is determined, then a final vote is done to determine whether the [non governmental club] should choose to not vote at all.
 
 <br>
 <br>
@@ -5604,7 +5824,7 @@ default.
 
 
 Below is a list of all the Permanent [non governmental club]s that
-exist in the [Land of Ukku]
+exist in the [Land of itti]
 
 
 <br>
@@ -5618,7 +5838,7 @@ exist in the [Land of Ukku]
 
 
 A [non governmental club] with the purpose of looking after education
-in the [Land of Ukku]
+in the [Land of itti]
 
 <br>
 <br>
@@ -5706,7 +5926,7 @@ of these squares put together, represents a unit that has one [non
 governmental club] that represents it. 
 
 
-Unlike the other permanent [non governmental club]'s, only citizens owning land in these areas, may become a member of these or anybody who can prove that they paid rent for at least 1'800 [Ukku day]s in that zone. Apart from these, all other rules for these remain the same.
+Unlike the other permanent [non governmental club]'s, only citizens owning land in these areas, may become a member of these or anybody who can prove that they paid rent for at least 1'800 [itti day]s in that zone. Apart from these, all other rules for these remain the same.
 
 <br>
 <br>
@@ -5773,7 +5993,7 @@ to ensure that transparency and fair play occurs.
 <br>
 
 
-11. Spending of state in the [Land of Ukku]
+11. Spending of state in the [Land of itti]
 
 <br>
 <br>
@@ -5885,7 +6105,7 @@ The purpose of this mockery is, to to prevent the abuse of power and discourage 
 <br>
 
 
-If the total number of [non governmental club coalition]s in Ukku is
+If the total number of [non governmental club coalition]s in itti is
 ever below 9, then there are 3 [non governmental club coalition]s that
 exist by default. These [non governmental club coalition]s are the
 only [non governmental club coalition]s that do not need to have any
@@ -5962,10 +6182,10 @@ there exists rules that can be put in place.
 <br>
 
 
-All work that is done by the [Ukku government] and [Ukku Parliament]
-need to be done using contractors. The [Ukku government] and [Ukku
+All work that is done by the [itti government] and [itti Parliament]
+need to be done using contractors. The [itti government] and [itti
 Parliament] are not allowed to engage in work directly. The job of the
-[Ukku government]s and [Ukku Parliament], is to decide what needs to
+[itti government]s and [itti Parliament], is to decide what needs to
 be done and how it needs to be done. The actual process of doing it,
 needs to be done by third parties.
 
@@ -5974,11 +6194,11 @@ needs to be done by third parties.
 <br>
 
 
-The [Ukku government]s and [Ukku Parliament], is not allowed to
+The [itti government]s and [itti Parliament], is not allowed to
 choose the contractors that will do the work. Instead, who is chosen to
 do the work is determined by a point based system, consisting upon
-fixed/unambiguous rules. These rules are chosen by the [Ukku
-government]s or [Ukku Parliament] (depending which one of these are
+fixed/unambiguous rules. These rules are chosen by the [itti
+government]s or [itti Parliament] (depending which one of these are
 deciding what needs to be done.) 
 
 
@@ -6022,7 +6242,7 @@ contractor.
 <br>
 
 
-Trade needs to be balanced out, inside the [Land of Ukku]. The means
+Trade needs to be balanced out, inside the [Land of itti]. The means
 of how this is done, is to be tested. For example, is it based on
 population, area etc, that needs to be balanced out and what needs to bedone to balance out such trade.
 
@@ -6033,7 +6253,7 @@ population, area etc, that needs to be balanced out and what needs to bedone to 
 The metaphor to think of, is that of a family household, who earns
 money. If you have family living in a house together, they need to
 ensure that they do not spend more money than they have. Otherwise, theywill be left with no money. The same concept applies to areas in the
-[Land of Ukku].
+[Land of itti].
 
 
 <br>
@@ -6090,7 +6310,7 @@ be called out for what it is: protectionism.
 
 
 This ideal for balancing out trade, is also to exist for international
-trade. If the [Land of Ukku] imports without replacing the money lost,
+trade. If the [Land of itti] imports without replacing the money lost,
 it means that it will run out of money. 
 
 
@@ -6098,7 +6318,7 @@ it means that it will run out of money.
 <br>
 
 
-However, if the [Land of Ukku] takes money from other countries without allowing them to recover, it means that it will weaken their economy (the economies of it's trading partners), by pulling money out without it being replaced. In order to prevent harm to the [Land of Ukku] or it's allies (that it depends on their well-being to be maintained to keep trade going) it needs to ensure that there are rules put in place to ensure that trade between the countries are balanced. 
+However, if the [Land of itti] takes money from other countries without allowing them to recover, it means that it will weaken their economy (the economies of it's trading partners), by pulling money out without it being replaced. In order to prevent harm to the [Land of itti] or it's allies (that it depends on their well-being to be maintained to keep trade going) it needs to ensure that there are rules put in place to ensure that trade between the countries are balanced. 
 
 
 <br>
@@ -6111,7 +6331,7 @@ Trade is important as it creates a comparative advantage, increases competition 
 <br>
 
 
-For this reason it is important for the [Land of Ukku] to create trade
+For this reason it is important for the [Land of itti] to create trade
 systems/rules that are formed by the three principals below
 
 
@@ -6163,7 +6383,7 @@ They need to promote innovation in times of low imports, as to allow the
 
 
 country to export more and import less. The less the imports, the more
-the [Land of Ukku] needs to be forced to innervate its economy, as to
+the [Land of itti] needs to be forced to innervate its economy, as to
 adjust for the trade imbalance.
 
 <br>
@@ -6180,7 +6400,7 @@ adjust for the trade imbalance.
 <br>
 
 
-In order for the [Land of Ukku] to engage in the world around it,
+In order for the [Land of itti] to engage in the world around it,
 spread it's ideals and be challenged by the ideals of other countries,
 it needs to be open to joining in it's markets and political discussions.
 
@@ -6188,7 +6408,7 @@ it needs to be open to joining in it's markets and political discussions.
 <br>
 
 
-Therefore, it is in the best interest of the [Land of Ukku], to be
+Therefore, it is in the best interest of the [Land of itti], to be
 part of major trade groups and political groups. These include things
 like the UN, WTO, etc.
 
@@ -6197,7 +6417,7 @@ like the UN, WTO, etc.
 
 
 However, the reality is that the ability to join these, depends on the
-willingness of such organisations to accept the [Land of Ukku] as a
+willingness of such organisations to accept the [Land of itti] as a
 member.
 
 
@@ -6205,10 +6425,10 @@ member.
 <br>
 
 
- Also, there exists the possibility that the [Land of Ukku] may
+ Also, there exists the possibility that the [Land of itti] may
 not be able to join, based upon the group objecting to allow for the
 fundamental principals outlined in this document (or another fundamenta
-principals that the [Land of Ukku] needs to be 100% transparent, with noexceptions. 
+principals that the [Land of itti] needs to be 100% transparent, with noexceptions. 
 
 <br>
 <br>
@@ -6216,7 +6436,7 @@ principals that the [Land of Ukku] needs to be 100% transparent, with noexceptio
 
 Working with an organisation that doesn't do deals under
 transparency, may be frowned upon. Another issue is debt. The [Land of
-Ukku] cannot legally get into debt. If there are amounts that need to
+itti] cannot legally get into debt. If there are amounts that need to
 be payed and it can't pay them back, then it needs to leave the
 organisation and default on it's debts. For this reason, it will be wis
 to pay any member fees in advance.
@@ -6228,14 +6448,14 @@ to pay any member fees in advance.
 
 If any such contradictions exist, then it is up to the state to
 negotiate a better deal. For example, an exception may be made to allow
-for the [Land of Ukku] to keep it's approach to intellectual property,
+for the [Land of itti] to keep it's approach to intellectual property,
 without needing to create restrictions on who can access and use foreignintellectual property. 
 
 <br>
 <br>
 
 
-During such negotiations, it is important that the [Land of Ukku] keeps in mind that not all policies of anyorganisation are bad. For example, the WTO free trade approach, helps toprevent politicians from using protectionist policies and also prevents
+During such negotiations, it is important that the [Land of itti] keeps in mind that not all policies of anyorganisation are bad. For example, the WTO free trade approach, helps toprevent politicians from using protectionist policies and also prevents
 trade wars. 
 
 
@@ -6251,15 +6471,15 @@ Trade wars are costly, negatively effect the economy and divert attention from m
 
 
 If such negotiations fail or if the organisations fail to accept the
-[Land of Ukku], it becomes the responsibility for the [Land of Ukku]
-to adapt to the situation by creating it's own alternative organisations, if need be. During such a process, the goal is not to criticise the organisation that the [Land of Ukku] is trying to clone.
+[Land of itti], it becomes the responsibility for the [Land of itti]
+to adapt to the situation by creating it's own alternative organisations, if need be. During such a process, the goal is not to criticise the organisation that the [Land of itti] is trying to clone.
 
 
 <br>
 <br>
 
 Any confrontational language must be avoided. Instead it needs to be
-made clear why such a clone of the organisation needs to be created. Forexample, if an organisation does not allow the [Land of Ukku] to
+made clear why such a clone of the organisation needs to be created. Forexample, if an organisation does not allow the [Land of itti] to
 operate in a completely transparent manner, then that would be the
 reason provided. 
 
@@ -6267,7 +6487,7 @@ reason provided.
 <br>
 
 
-The [Land of Ukku] needs to make clear that, if it were not for the problems outlined, then it would join the organisation. 
+The [Land of itti] needs to make clear that, if it were not for the problems outlined, then it would join the organisation. 
 
 
 <br>
@@ -6276,7 +6496,7 @@ The [Land of Ukku] needs to make clear that, if it were not for the problems out
 
 By stating this objective, you ensure that the organisation is open to
 further talks, which may provide an option to join that is not in
-conflict with the values of the [Land of Ukku].
+conflict with the values of the [Land of itti].
 
 <br>
 <br>
@@ -6284,7 +6504,7 @@ conflict with the values of the [Land of Ukku].
 <p style="font-size: 27px;">
 
 
-<b>Doing business in the [Land of Ukku] (H)
+<b>Doing business in the [Land of itti] (H)
 
 </p>
 </b>
@@ -6305,11 +6525,11 @@ conflict with the values of the [Land of Ukku].
 <br>
 
 
-The [Land of Ukku] does not have any separate laws for legal entities.
+The [Land of itti] does not have any separate laws for legal entities.
 Legal entities have no legal standing and therefore do not exist,
 legally speaking. The only exception to this are [non governmental
 club]s and [non governmental club coalition]s, which are considered
-legal entities. Legally speaking, the [Ukku government]s or [Ukku
+legal entities. Legally speaking, the [itti government]s or [itti
 parliament] are not legal entities.
 
 
@@ -6505,8 +6725,8 @@ company is simple viewed in terms of it's owner.
 
 These companies have a vote (transferable vote system, with negative
 voting included) that exist between all employees. How often they vote
-is decided by the employees but must not be less than 10 [Ukku day]s
-and not more than 1'800 [Ukku day]s).
+is decided by the employees but must not be less than 10 [itti day]s
+and not more than 1'800 [itti day]s).
 
 <br>
 <br>
@@ -6535,8 +6755,8 @@ It can only be changed by the employees of the company. The leader that this gro
 
 These companies have a vote (transferable vote system, with negative
 voting included) that exist between all employees. How often they vote
-is decided by the employees but must not be less than 10 [Ukku day]s
-and not more than 1'800 [Ukku day]s).
+is decided by the employees but must not be less than 10 [itti day]s
+and not more than 1'800 [itti day]s).
 
 
 <br>
@@ -6560,8 +6780,8 @@ employed by the company or can get someone external of the company.
 
 These companies have a vote (transferable vote system, with negative
 voting included) that exist between all employees. How often they vote
-is decided by the employees but must not be less than 10 [Ukku day]s
-and not more than 1'800 [Ukku day]s).
+is decided by the employees but must not be less than 10 [itti day]s
+and not more than 1'800 [itti day]s).
 
 
 <br>
@@ -6782,30 +7002,30 @@ expiry they place on these share equivalents.
 <br>
 
 
-1) expires 15 [Ukku day]s after [Ukku share] has been bought (can be
+1) expires 15 [itti day]s after [itti share] has been bought (can be
 sold any number of times)
 
 <br>
 <br>
 
 
-2) expires 30 [Ukku day]s after [Ukku share] has been bought (can be
+2) expires 30 [itti day]s after [itti share] has been bought (can be
 sold any number of times)
 
 <br>
 <br>
 
 
-3) expires 450 [Ukku day]s after [Ukku share] has been bought (can be
+3) expires 450 [itti day]s after [itti share] has been bought (can be
 sold any number of times)
 
 <br>
 <br>
 
 
-4) expires 900 [Ukku days] after [Ukku share] has been bought (can only
-be sold once every [Ukku day]. That means that if someone buys the the
-share equivalent, they need to wait at least 1 [Ukku day] before they
+4) expires 900 [itti days] after [itti share] has been bought (can only
+be sold once every [itti day]. That means that if someone buys the the
+share equivalent, they need to wait at least 1 [itti day] before they
 can resell it)
 
 
@@ -6813,12 +7033,12 @@ can resell it)
 <br>
 
 
-5) expires 13'500 [Ukku day]s after [Ukku share] has been bought (can
-only be sold once every 900 [Ukku day]s. That means that if someone
-buys the the share equivalent, they need to wait at least 900 [Ukku
+5) expires 13'500 [itti day]s after [itti share] has been bought (can
+only be sold once every 900 [itti day]s. That means that if someone
+buys the the share equivalent, they need to wait at least 900 [itti
 day]s before they can resell it)
-expires 27'000 [Ukku day]s after [Ukku share] has been bought (can
-only be sold once every 13'500 [Ukku day]s. 
+expires 27'000 [itti day]s after [itti share] has been bought (can
+only be sold once every 13'500 [itti day]s. 
 
 
 <br>
@@ -6826,7 +7046,7 @@ only be sold once every 13'500 [Ukku day]s.
 
 
 
-That means that if someone buys the the share equivalent, they need to wait at least 900 [Ukku day]s before they can resell it)
+That means that if someone buys the the share equivalent, they need to wait at least 900 [itti day]s before they can resell it)
 
 
 <br>
@@ -6974,7 +7194,7 @@ The intention of this is to prevent unproductive wealth/destructive
 passive income and instead encourage positive contributions to society.
 However, this idea is restrictive in nature and is yet to be tested in
 the real world. It may prove that this limitation proves to do more harmthan good. It may be removed at a later stage of the existence of the
-[Land of Ukku]. 
+[Land of itti]. 
 
 
 <br>
@@ -7113,14 +7333,14 @@ If any NGO or any organisation, wishes to have a unique trade name, theywill nee
 
 
 
-Three laws for the [Ukku government] and [Ukku parliament]
+Three laws for the [itti government] and [itti parliament]
 
 <br>
 <br>
 
 
-In order to protect citizens from the bad decisions made by the [Ukku
-government] and [Ukku parliament], there exist 4 restricting to their
+In order to protect citizens from the bad decisions made by the [itti
+government] and [itti parliament], there exist 4 restricting to their
 power. For them to change these restrictions would be illegal.
 
 
@@ -7145,7 +7365,7 @@ write it off, as paying it back would also be considered a crime.
 
 
 They can however lend out money to others (outside of the [Land of
-Ukku], with ether the intentions of them paying it back or to use it as
+itti], with ether the intentions of them paying it back or to use it as
 leverage over them.
 
 <br>
@@ -7191,10 +7411,10 @@ the government must be employed purely for defensive purposes
 
 this means that no one is allowed to gain any preferences. Therefore
 concepts such as diplomatic community, do not exist in the [Land of
-Ukku]. If a country chooses to send someone to live in the [Land of
-Ukku] and chooses to give them the title of a diplomat: legally, they
+itti]. If a country chooses to send someone to live in the [Land of
+itti] and chooses to give them the title of a diplomat: legally, they
 are no different to any other person who chooses to stay in the [Land
-of Ukku].
+of itti].
 
 
 <br>
@@ -7247,7 +7467,7 @@ discussed later, towards the end of the document.
 
 
 Laws are dived/labeled by who they apply to. For example, you get laws
-that apply for everyone, laws that apply to the [Ukku governments],
+that apply for everyone, laws that apply to the [itti governments],
 laws that apply to large businesses. This allows for laws to be more
 easily searched for and allows for one to easily look up all the laws
 that apply to themselves or someone/something else.
@@ -7267,9 +7487,9 @@ that apply to themselves or someone/something else.
 <br>
 
 
-Neither the [Ukku government] or [Ukku parliament] have the power to
+Neither the [itti government] or [itti parliament] have the power to
 make/remove laws and to make changes to those laws. This power is givingto the [non governmental club coalition]s to start the process and for
-the [Ukku parliament] to finally vote on such a law at the end.
+the [itti parliament] to finally vote on such a law at the end.
 
 
 <br>
@@ -7296,7 +7516,7 @@ greater domain problem
 <br>
 
 
-2. [Ukku parliament] reviews the draft and makes changes, if need be
+2. [itti parliament] reviews the draft and makes changes, if need be
 
 
 <br>
@@ -7330,7 +7550,7 @@ written by the [non governmental club coalition]
 <br>
 
 
-2. [Ukku parliament] reviews the draft and makes changes, if need be
+2. [itti parliament] reviews the draft and makes changes, if need be
 
 
 <br>
@@ -7361,7 +7581,7 @@ club coalition]
 <br>
 
 
-2. [Ukku parliament] reviews the draft and makes changes if need be
+2. [itti parliament] reviews the draft and makes changes if need be
 
 
 <br>
@@ -7394,7 +7614,7 @@ written by the [non governmental club coalition]
 <br>
 
 
-2. [Ukku parliament] reviews the draft and makes changes, if need be
+2. [itti parliament] reviews the draft and makes changes, if need be
 
 
 <br>
@@ -7425,7 +7645,7 @@ coalition]
 <br>
 
 
-2) [Ukku parliament] reviews the draft and makes changes if need be
+2) [itti parliament] reviews the draft and makes changes if need be
 
 
 <br>
@@ -7452,7 +7672,7 @@ back to step a)
 <br>
 
 
-d) the law creating department of the [Ukku Parliament] (mentioned
+d) the law creating department of the [itti Parliament] (mentioned
 earlier in the document, they are the ones who are knowledgeable in law
 makes the draft into a law, with the correct legal language. 
 
@@ -7468,7 +7688,7 @@ It is not their job to change anything or to decide how they feel about the law.
 <br>
 
 
-e) the bill is then reviewed by [Ukku parliament]. If it is approved,
+e) the bill is then reviewed by [itti parliament]. If it is approved,
 it goes to the next step: if not, then it is readjusted. Then after
 readjustment, it is send back to step d) again.
 
@@ -7488,7 +7708,7 @@ or to send it back to steps d) or e), with their modifications.
 
 After the bill has been finalised, time is kept to allow for debates
 and public scrutiny to occur. After such time is kept, it is voted on
-in the [Ukku parliament]. This vote will determine if the law, or
+in the [itti parliament]. This vote will determine if the law, or
 changes to a law, go through or not.
 <br>
 <br>
@@ -7509,7 +7729,7 @@ However, steps 3, 4 and 5 cannot be skipped.
 <br>
 
 
-<b>   How the [Ukku parliament] makes changes to the draft if need be. (I4)</b>
+<b>   How the [itti parliament] makes changes to the draft if need be. (I4)</b>
 
 
 <br>
@@ -7520,9 +7740,9 @@ However, steps 3, 4 and 5 cannot be skipped.
 <br>
 
 
-As mentioned earlier in this document, the [Ukku parliament] only has
+As mentioned earlier in this document, the [itti parliament] only has
 the ability to vote yes/no for decisions. Due to this, it is impossible
-for the [Ukku parliament to make changes directly. 
+for the [itti parliament to make changes directly. 
 
 <br>
 <br>
@@ -7537,7 +7757,7 @@ voted against the initial draft).
 <br>
 
 
-Then the 3 [Ukku government]s work together to decide what changes
+Then the 3 [itti government]s work together to decide what changes
 need to be made based upon these recommendations. Then some time needs
 to pass as to allow the public time to debate this finalised draft, as
 to decide if it correctly represents the recommendations put forward an
@@ -7548,7 +7768,7 @@ if the recommendations that were left out need to be put back in.
 <br>
 
 
-After that the 3 [Ukku government]s work together to consider the
+After that the 3 [itti government]s work together to consider the
 input from the public and make edits to the changes put forward if
 needed.
 
@@ -7556,29 +7776,29 @@ needed.
 <br>
 
 
-If at any point any of the [Ukku government]s are in disagreement
+If at any point any of the [itti government]s are in disagreement
 about the draft, then they create a separate draft.
 
 <br>
 <br>
 
 
-If there are more than one draft, then the 3 [Ukku government]s vote
-on which draft to put forward to the [Ukku parliament].
+If there are more than one draft, then the 3 [itti government]s vote
+on which draft to put forward to the [itti parliament].
 
 
 <br>
 <br>
 
 
-If the [Ukku parliament] rejects this new bill then it needs to go
-back to the 3 [Ukku government]s to vote on.
+If the [itti parliament] rejects this new bill then it needs to go
+back to the 3 [itti government]s to vote on.
 
 <br>
 <br>
 
 
-In the event where the 3 [Ukku government]s are abusing their power,
+In the event where the 3 [itti government]s are abusing their power,
 then there exists a way to choose another organisation to approve the
 drafts on their behalf. If more than half of the [non governmental club
 coalition]s sign a petition, then there is a [non governmental club
@@ -7590,7 +7810,7 @@ coalition]s.
 
 
 
-This acts as a general election where different organisations can run. There needs to be sufficient time to allow for open debate to take place. Once a candidate has been chosen then a vote is done by the [Ukku parliament] as whether or not to replace the 3 [Ukku government]s with this candidate.
+This acts as a general election where different organisations can run. There needs to be sufficient time to allow for open debate to take place. Once a candidate has been chosen then a vote is done by the [itti parliament] as whether or not to replace the 3 [itti government]s with this candidate.
 
 
 <br>
@@ -7617,10 +7837,10 @@ again.
 
 
 The process above, for making laws, is cumbersome. There exists an
-emergency procedure for making laws, that [Ukku parliament] can use at
-any time. These 'emergency laws' can only exist for 60 [Ukku day]s,
+emergency procedure for making laws, that [itti parliament] can use at
+any time. These 'emergency laws' can only exist for 60 [itti day]s,
 and in the draft of these laws, there needs to be detailed instructions
-of how the laws will transition out of place by 50 [Ukku day]s. This
+of how the laws will transition out of place by 50 [itti day]s. This
 is to prevent the chaos created as the law returns back to normal.
 
 
@@ -7628,8 +7848,8 @@ is to prevent the chaos created as the law returns back to normal.
 <br>
 
 
-During the first 30 [Ukku day]s, there should be debates taking place.
-30 [Ukku day]s into the law, there is a [non governmental club
+During the first 30 [itti day]s, there should be debates taking place.
+30 [itti day]s into the law, there is a [non governmental club
 coalition] vote that is optional for any [non governmental club
 coalition]. They vote simply yes/no as to whether or not the time frame
 for the existence of this new emergency law should be extended.
@@ -7639,16 +7859,16 @@ for the existence of this new emergency law should be extended.
 <br>
 
 
-If voted not to be extended, then after 50 [Ukku day]s the law will
-follow it's planned exit and after 60 [Ukku day]s it will be gone.
+If voted not to be extended, then after 50 [itti day]s the law will
+follow it's planned exit and after 60 [itti day]s it will be gone.
 
 
 <br>
 <br>
 
 
-If voted to be extended, then the 3 [Ukku government]s have 30 more
-[Ukku day]s to come together with a draft giving a new deadline for
+If voted to be extended, then the 3 [itti government]s have 30 more
+[itti day]s to come together with a draft giving a new deadline for
 the law and explaining their reasoning.
 
 
@@ -7664,9 +7884,9 @@ an open optional vote and they decide to vote for it or against it.
 <br>
 
 
-If they vote against it, another vote is held to vote if the 3 [Ukku
-government]s should be giving another 30 [Ukku day]s to make another
-draft or if they should cancel the law. If they choose to cancel the lawthen 20 more [Ukku day]s of the law is giving with the last 10 [Ukku
+If they vote against it, another vote is held to vote if the 3 [itti
+government]s should be giving another 30 [itti day]s to make another
+draft or if they should cancel the law. If they choose to cancel the lawthen 20 more [itti day]s of the law is giving with the last 10 [itti
 day]s again being used for the transition back to normal.
 
 
@@ -7691,11 +7911,11 @@ based upon the means agreed for such to happen, in the draft of the law.
 <br>
 
 
-If an emergency law is rejected/expires, then [Ukku parliament] is not
+If an emergency law is rejected/expires, then [itti parliament] is not
 allowed to make that same emergency law again, or a law similar to it,
-for 900 [Ukku day]s. Whether it is similar or not, is determined by
-the law creating department of the [Ukku Parliament] (mentioned
-earlier in the document) [Ukku parliament] is only allowed to make 3 of these laws every 900 [Ukku day]s. 
+for 900 [itti day]s. Whether it is similar or not, is determined by
+the law creating department of the [itti Parliament] (mentioned
+earlier in the document) [itti parliament] is only allowed to make 3 of these laws every 900 [itti day]s. 
 
 
 <br>
@@ -7709,7 +7929,7 @@ However, these are expected to be used in purely emergency situations. To make u
 <br>
 
 
-<b>   How Emergency laws are created before the [Ukku parliament] vote (I6)</b>
+<b>   How Emergency laws are created before the [itti parliament] vote (I6)</b>
 
 
 <br>
@@ -7720,49 +7940,49 @@ However, these are expected to be used in purely emergency situations. To make u
 <br>
 
 
-Emergency laws are to voted on by the [Ukku parliament] as soon as
-they are drafted. They take preference to any other law being voted onby the [Ukku parliament].
+Emergency laws are to voted on by the [itti parliament] as soon as
+they are drafted. They take preference to any other law being voted onby the [itti parliament].
 
 
 <br>
 <br>
 
 
-Any of the 3 [Ukku government]s can create one emergency law draft
-once every 900 [Ukku day]s. They don't need the approval from any of
-the other [Ukku government]s to send this draft to be voted on by the
-[Ukku parliament]. 
+Any of the 3 [itti government]s can create one emergency law draft
+once every 900 [itti day]s. They don't need the approval from any of
+the other [itti government]s to send this draft to be voted on by the
+[itti parliament]. 
 
 
 <br>
 <br>
 
 
-However, it is expected of them that they contact the other [Ukku government]s as to draft the law together. It is also expected of them to only make such a draft in times of emergency.
+However, it is expected of them that they contact the other [itti government]s as to draft the law together. It is also expected of them to only make such a draft in times of emergency.
 
 
 <br>
 <br>
 
 
-The three [Ukku government]s have the ability to have one extra draft
+The three [itti government]s have the ability to have one extra draft
 if they all vote together for a draft. This means that if this one is
-rejected, each [Ukku government] will have the opportunity to create adraft under themselves (if they haven't done so within 900 [Ukku
+rejected, each [itti government] will have the opportunity to create adraft under themselves (if they haven't done so within 900 [itti
 day]s). 
 
 <br>
 <br>
 
 
-As with the submission time of 900 [Ukku day]s for each [Ukku government] individually, if the 3 [Ukku government]s submit a draft together, they will need to wait 900 [Ukku day]s before being able to submit another draft.
+As with the submission time of 900 [itti day]s for each [itti government] individually, if the 3 [itti government]s submit a draft together, they will need to wait 900 [itti day]s before being able to submit another draft.
 
 
 <br>
 <br>
 
 
-An emergency law needs the approval of the [Ukku parliament] to be pu
-through. If the [Ukku parliament vote against the bill, then that bil
+An emergency law needs the approval of the [itti parliament] to be pu
+through. If the [itti parliament vote against the bill, then that bil
 is rejected. 
 
 <br>
@@ -7770,7 +7990,7 @@ is rejected.
 
 
 
-It can only be voted on again if one of the other [Ukku government]s daft it again, 900 [Ukku day]s pass or if the three [Ukku government]s vote on it together.
+It can only be voted on again if one of the other [itti government]s daft it again, 900 [itti day]s pass or if the three [itti government]s vote on it together.
 
 <br>
 <br>
@@ -7928,7 +8148,7 @@ punished. One of these ways is via a prison/jail system.
 <br>
 
 
-Should jails/prisons exist in the [land of Ukku], it needs to be
+Should jails/prisons exist in the [land of itti], it needs to be
 ensured that the inmates are treated in a fair and humane manner.
 
 <br>
@@ -8308,9 +8528,9 @@ between employees and employers
 
 
 Employers and employees legally need to have the same time period to
-give notice. Notices can legally range from no notice to 30 [Ukku
+give notice. Notices can legally range from no notice to 30 [itti
 day]s. It is illegal to make a requirement of a leave notice to be
-longer than 30 [Ukku day]s.
+longer than 30 [itti day]s.
 
 
 <br>
@@ -8323,7 +8543,7 @@ longer than 30 [Ukku day]s.
 <br>
 
 
-For example, they need to work the same hours as someones would work in the [Land of Ukku] or if laws exists against green house gases then factories overseas cannot legally produce the green houses that are restricted. This is to ensure that competition for employment remains free and fair.
+For example, they need to work the same hours as someones would work in the [Land of itti] or if laws exists against green house gases then factories overseas cannot legally produce the green houses that are restricted. This is to ensure that competition for employment remains free and fair.
 
 <br>
 <br>
@@ -8419,7 +8639,7 @@ Such information can be exposed in an event where not doing so would be hiding i
 <br>
 
 
-13) Death note wishes, are not sufficient to pass down inheritance. Instead, inheritances needs to be formally registered with the [Ukku
+13) Death note wishes, are not sufficient to pass down inheritance. Instead, inheritances needs to be formally registered with the [itti
 government]. 
 
 
@@ -8653,7 +8873,7 @@ not)
 <br>
 
 
-In the [Land of Ukku] there exists two different currencies. The
+In the [Land of itti] there exists two different currencies. The
 internal currency and the external currency.
 
 <br>
@@ -8680,7 +8900,7 @@ less money there is.
 <br>
 
 
-To ensure that this currency does indeed have value, it is required that all goods (good not services) exported and imported out of the [Land of Ukku], will need to be payed in this currency.
+To ensure that this currency does indeed have value, it is required that all goods (good not services) exported and imported out of the [Land of itti], will need to be payed in this currency.
 
 
 <br>
@@ -8688,17 +8908,17 @@ To ensure that this currency does indeed have value, it is required that all goo
 
 
 Every time someone gets citizenship (by birth or other means) and are
-older than 4500 (5*900) [Ukku day]s, they will be giving a certain
-amount of the external currency. The state (to be split evenly betweenthe three [Ukku government]s) will receive the same amount of externalcurrency that they receive.
+older than 4500 (5*900) [itti day]s, they will be giving a certain
+amount of the external currency. The state (to be split evenly betweenthe three [itti government]s) will receive the same amount of externalcurrency that they receive.
 
 
 <br>
 <br>
 
 
-When the [Land of Ukku] first comes into existence, it will start by
+When the [Land of itti] first comes into existence, it will start by
 having 9 million amounts of the external currency to begin, with each
-[Ukku government] having 3 million, and 9 million will be created, to
+[itti government] having 3 million, and 9 million will be created, to
 be bought by private buyers straight away, at market prices.
 
 <br>
@@ -8754,7 +8974,7 @@ It is illegal to buy externally with this currency, as this currency is intended
 <br>
 
 
-Other substitute currencies may be used in the [Land of Ukku], but
+Other substitute currencies may be used in the [Land of itti], but
 since all taxes require that one spends it in this currency, it will
 always be the most sort out currency. This makes it the de facto currency.
 
@@ -8771,16 +8991,16 @@ Like with external currency, every 1 created to be giving to a citizen, there is
 
 One internal currency amount is giving to the first 50'000 people, at
 the moment they get citizenship if they are older than 4500 (5*900)
-[Ukku day]s. This money will later need to be removed by sink hole
+[itti day]s. This money will later need to be removed by sink hole
 fees.
 
 <br>
 <br>
 
 
-For the first 900 people, they will also receive another 1 amount, after 900 [Ukku day]s, after citizenship (900 [Ukku day]s after receivin
+For the first 900 people, they will also receive another 1 amount, after 900 [itti day]s, after citizenship (900 [itti day]s after receivin
 the first payment). The first 30 people will receive another amount
-after the first 11'800 (900*2) [Ukku day]s. Again all of these need
+after the first 11'800 (900*2) [itti day]s. Again all of these need
 to be adjusted for using sink hole fees.
 
 <br>
@@ -8788,7 +9008,7 @@ to be adjusted for using sink hole fees.
 
 
 This is extra cash that is giving to the new citizens as a means to
-ensure that there is enough currency in the market, to get the currency started. It is only a temporary concession after the founding of the[Land of Ukku].
+ensure that there is enough currency in the market, to get the currency started. It is only a temporary concession after the founding of the[Land of itti].
 
 
 <br>
@@ -8797,8 +9017,8 @@ ensure that there is enough currency in the market, to get the currency started.
 
 
 Each person is entitled to a payment of 1 unit of this currency every
-4'500 (5*900) [Ukku day]s after being born or gaining citizenship:
-as well as for every 4'500 [Ukku day]s, for the rest of their lives,
+4'500 (5*900) [itti day]s after being born or gaining citizenship:
+as well as for every 4'500 [itti day]s, for the rest of their lives,
 they are entitled to this payment.
 
 
@@ -8854,14 +9074,14 @@ All currency received by the 'Sink Hole fee' needs to be destroyed.
 <br>
 
 
-The goal for deflation is that in 32400 (900*36) [Ukku day]s the
-value of the money must be 50% more (e.g. 1 will become 1.5). If you do the maths for an increased rate of compound interest, this accounts for an interest rate of roughly 0.45% per year (normal year not based on [Ukku days]). 
+The goal for deflation is that in 32400 (900*36) [itti day]s the
+value of the money must be 50% more (e.g. 1 will become 1.5). If you do the maths for an increased rate of compound interest, this accounts for an interest rate of roughly 0.45% per year (normal year not based on [itti days]). 
 
 <br>
 <br>
 
 
-So the sink hole needs to destroy all the money created during the life of the person once they have died plus 0.45% more per year (obviously years are not used, for measurements will be based on 900 [Ukku day]s).
+So the sink hole needs to destroy all the money created during the life of the person once they have died plus 0.45% more per year (obviously years are not used, for measurements will be based on 900 [itti day]s).
 
 
 <br>
@@ -8875,7 +9095,7 @@ Another thing to keep in mind is that despite the fact that the currency made, i
 
 
 In the real world, it may not work out that the currency becomes 50%
-more valuable after 32'400 [Ukku day]s. That is just something to
+more valuable after 32'400 [itti day]s. That is just something to
 keep in mind.
 
 
@@ -8889,7 +9109,7 @@ To prevent death creating big changes in the monetary supply, the 'sink hole' re
 <br>
 
 
-It happens every 4'500 (5*900) [Ukku day]ssince the last payment and pays back each payment that was paid to theperson, until everything is repaid.
+It happens every 4'500 (5*900) [itti day]ssince the last payment and pays back each payment that was paid to theperson, until everything is repaid.
 
 <br>
 <br>
@@ -8920,7 +9140,7 @@ When 1 unit of internal currency is created and giving to a person, anequal amou
 <br>
 
 
-In the [Land of Ukku], content restrictions and patents do not exist.
+In the [Land of itti], content restrictions and patents do not exist.
 You cannot stop anyone from copying your work or building a machine
 using your design (the only exception to this is a brands name.)
 
@@ -8971,7 +9191,7 @@ Only when the content expires for the original owner, do you become the original
 <br>
 
 
-All content licenses last 32'400 (900*36) [Ukku day]s and are treated
+All content licenses last 32'400 (900*36) [itti day]s and are treated
 as a good that can be bought or sold. For example, someone can buy your right to content points and you can pass it on to someone else when you die.
 
 <br>
@@ -8984,7 +9204,7 @@ Not all IP is created equally. For example, a movie may take more money to make 
 <br>
 
 
-This decision to how IP is divided down, will be decided by the [Ukku
+This decision to how IP is divided down, will be decided by the [itti
 parliament]. For example, a separate division for songs than music, and a separate division for patterns. 
 <br>
 <br>
@@ -8997,7 +9217,7 @@ diluting the value of something more expensive, like a movie. (external IP holde
 <br>
 
 
-However, they need to spend their money inside the [Land of Ukku], since the currency may not leave the country. They may use it to buy products/services without needing to physically travel there or could buy external currency to send back to them).
+However, they need to spend their money inside the [Land of itti], since the currency may not leave the country. They may use it to buy products/services without needing to physically travel there or could buy external currency to send back to them).
 
 <br>
 <br>
@@ -9058,7 +9278,7 @@ Such behavior also encourages the government (of the country doing the bullying)
 
 
 In sharp contrasts to this, the type of 'point based' intellectual
-property system, that will exist in the [Land of Ukku], allows for
+property system, that will exist in the [Land of itti], allows for
 intellectual property to be viewed as public infrastructure. Like all
 public infrastructure, roads, light houses, etc, the public is free t
 make use of them. 
@@ -9074,14 +9294,14 @@ The public decides how much money is contributing to them. If the country feels 
 <br>
 <br>
 
-If another country trades with your country, and uses a lighthouse in a harbor, they are not 'stealing' anything from you. Other countries are not restricted in their use of the intellectual property created in the [Land of Ukku]. 
+If another country trades with your country, and uses a lighthouse in a harbor, they are not 'stealing' anything from you. Other countries are not restricted in their use of the intellectual property created in the [Land of itti]. 
 
 
 <br>
 <br>
 
 
-Any such behavior will simple result in the culture and influences of the [Land of Ukku] becoming dominate in the other country, that is unwilling to/unable to, invest in any intellectual property infrastructure of it's own. 
+Any such behavior will simple result in the culture and influences of the [Land of itti] becoming dominate in the other country, that is unwilling to/unable to, invest in any intellectual property infrastructure of it's own. 
 
 
 <br>
@@ -9089,7 +9309,7 @@ Any such behavior will simple result in the culture and influences of the [Land 
 
 
 Therefore, intellectual property becomes the soft power needed to both control other nations and to
-spread the ideals of the nation. All of which, is done without harmingthe relationships that exist. If anything, it may leave people with more positive feelings of the [Land of Ukku]. This bias works in favor for the [Land of Ukku].
+spread the ideals of the nation. All of which, is done without harmingthe relationships that exist. If anything, it may leave people with more positive feelings of the [Land of itti]. This bias works in favor for the [Land of itti].
 
 
 <br>
@@ -9099,7 +9319,7 @@ spread the ideals of the nation. All of which, is done without harmingthe relati
 This is especially true when it comes to intellectual property involved with patents. All intellectual property is designed with the target
 market (the ones who contribute money to it) in mind. All intellectua
 property involving patents will be geared to solving problems existin
-for the citizens of the [Land of Ukku]. 
+for the citizens of the [Land of itti]. 
 
 
 <br>
@@ -9107,8 +9327,8 @@ for the citizens of the [Land of Ukku].
 
 
 The more discovery happens in
-the [Land of Ukku] as to create these patents, the more the country
-builds a name for itself. Others will travel to the nation (or assist those in the nation) to solve the problems related to the target market in mind. In short, it allows others nations to spend their time and money to assist with the needs of the [Land of Ukku].
+the [Land of itti] as to create these patents, the more the country
+builds a name for itself. Others will travel to the nation (or assist those in the nation) to solve the problems related to the target market in mind. In short, it allows others nations to spend their time and money to assist with the needs of the [Land of itti].
 
 
 <br>
@@ -9281,7 +9501,7 @@ They will get negative points by doing something good for society. For example, 
 <br>
 
 
-There are 5 different kinds of points, if you have negative points in 1 area, that does not protect you from the other 4 area (these points are intended not for the [Ukku government]s to start regulating the
+There are 5 different kinds of points, if you have negative points in 1 area, that does not protect you from the other 4 area (these points are intended not for the [itti government]s to start regulating the
 businesses but to get the businesses into the habit of regulating
 themselves)
 
@@ -9376,7 +9596,7 @@ The money taxed from each type must go directly into improving that typ of probl
 
 
 Property taxes are strange because the amount of property tax that
-exists is not decided by the [Ukku government]s or the [Ukku
+exists is not decided by the [itti government]s or the [itti
 government] or anyone else for that matter. Instead it is determined only by market forces.
 
 <br>
@@ -9390,14 +9610,14 @@ Everybody who owns land will pay a tax for owning it. The amount that it is taxe
 <br>
 
 
-The value of these squares will be determined by a combination of rentalprices and prices that property in those units are bought/sold at. How you will process such data to give a single number, is something that will need to be tried and tested during the founding of the [Land of Ukku], until the right formal is found.
+The value of these squares will be determined by a combination of rentalprices and prices that property in those units are bought/sold at. How you will process such data to give a single number, is something that will need to be tried and tested during the founding of the [Land of itti], until the right formal is found.
 
 
 <br>
 <br>
 
 
-From this, the land can get points for each land in question of how much tax is payable for each portion of land. How much pointsis something needs, is to be tested during the founding of the [Land of Ukku] until the right amount is discover.
+From this, the land can get points for each land in question of how much tax is payable for each portion of land. How much pointsis something needs, is to be tested during the founding of the [Land of itti] until the right amount is discover.
 
 <br>
 <br>
@@ -9419,7 +9639,7 @@ happens when some jerk decides to buy a house in a cheap area for a much greater
 <br>
 
 
-The value of the land will need to be re-adjusted for every 300 [Ukku
+The value of the land will need to be re-adjusted for every 300 [itti
 day]s.
 
 
@@ -9720,7 +9940,7 @@ All money borrowed must be paid back, however no mark up is allowed (th money be
 <br>
 
 
-The [Land of Ukku] has public parks (both outdoor and indoor). In
+The [Land of itti] has public parks (both outdoor and indoor). In
 these parks you will find things such as public gym equipment, public
 seating and free delivery to order food/products from the shops and
 restaurants in the area, free football fields etc.
@@ -9744,8 +9964,8 @@ Some of these parks may in-fact 'break even' when considering the costs created 
 <br>
 <br>
 
-What public services/infrastructure parks offer will depend on the park in question and will depend on the decisions made by the [Ukku
-government]s and [Ukku parliament]
+What public services/infrastructure parks offer will depend on the park in question and will depend on the decisions made by the [itti
+government]s and [itti parliament]
 
 
 <br>
@@ -9763,7 +9983,7 @@ government]s and [Ukku parliament]
 <br>
 
 
-In theory, all public buildings in the [Land of Ukku] belong to the
+In theory, all public buildings in the [Land of itti] belong to the
 people and not the state. The state simply has the responsibility to
 maintain it on behalf of the public. In reality however, this idea is
 someone abstract.
@@ -9823,7 +10043,7 @@ signs is illegal, as it disrupts the functional purpose of the road.
 
 There are concerns in regards to the internet. The internet may have
 inefficient protection against bugs, may have requirements that do notprotect [fantasy computing], or may require an additional language to
-be learned, (e.g. English instead the [Ukku language]) in order to
+be learned, (e.g. English instead the [itti language]) in order to
 work with it. 
 
 
@@ -9850,7 +10070,7 @@ instead of the Internet, then anything accessible on the wider internet must als
 
 
 The internet (or intranet if chosen) needs to be made publicly
-accessible to everyone in the [Land of Ukku], as a right. However,
+accessible to everyone in the [Land of itti], as a right. However,
 this may prove to be expensive. In order to cut costs, they may put
 certain restrictions on this internet to cut such costs. For example,
 making another internet that is only used for text and other low data
@@ -9901,7 +10121,7 @@ courts, etc, are completely free to the public to access. To what exten these se
 <br>
 
 
-<b>   Public transportation and division of land in the [Land of Ukku] (L5)</b>
+<b>   Public transportation and division of land in the [Land of itti] (L5)</b>
 
 <br>
 <br>
@@ -9911,9 +10131,9 @@ courts, etc, are completely free to the public to access. To what exten these se
 <br>
 
 
-All public transportation is free in the [Land of Ukku]. The cost and
+All public transportation is free in the [Land of itti]. The cost and
 quality of such infrastructure again is purely determined by how much
-state funding exists. However, anyone needs to be able to travel to any other part of the [Land of Ukku] for free.
+state funding exists. However, anyone needs to be able to travel to any other part of the [Land of itti] for free.
 
 
 <br>
@@ -10015,7 +10235,7 @@ This is intended for travel between other countries. Roads are designed so that 
 
 
 There are no stop streets, roundabouts or traffic lights in the [Land
-of Ukku] as roads never cross each other. All roads are one way roads.
+of itti] as roads never cross each other. All roads are one way roads.
 <br>
 <br>
 
@@ -10058,8 +10278,8 @@ This ensures that public transport is more organised and therefore can operate a
 <br>
 
 
-In the [Land of Ukku] every citizen has the right to housing. The
-extent that this benefit includes is purely determined by cost and what the [Ukku government]s and [Ukku parliament] decide on. 
+In the [Land of itti] every citizen has the right to housing. The
+extent that this benefit includes is purely determined by cost and what the [itti government]s and [itti parliament] decide on. 
 
 <br>
 <br>
@@ -10523,15 +10743,15 @@ Education can be divided into three types. The type is determined by who owns it
 <br>
 
 
-1) owned by the [Ukku government] or [Ukku parliament]
+1) owned by the [itti government] or [itti parliament]
 
 
 <br>
 <br>
 
 
-This education is taught in facilities owned and funded by the [Ukku
-government] or [Ukku parliament]. Most of these should be free for
+This education is taught in facilities owned and funded by the [itti
+government] or [itti parliament]. Most of these should be free for
 students to use, but some may require a fee for students.
 
 
@@ -10551,7 +10771,7 @@ This education is taught and owned by a third party. Most of these will likely b
 <br>
 
 
-This education may sometimes be hosted within the same buildings ownedby the [Ukku government] or [Ukku parliament], for the first type of
+This education may sometimes be hosted within the same buildings ownedby the [itti government] or [itti parliament], for the first type of
 education.
 
 <br>
@@ -10569,11 +10789,11 @@ education.
 <br>
 
 
-Money is giving out by either the [Ukku government] or [Ukku
+Money is giving out by either the [itti government] or [itti
 parliament], to be used for [non governmental club]s, designed to
-assist education. Despite being partly of fully funded by the [Ukku
-government] or [Ukku parliament], the education is not owned by
-[Ukku government] or [Ukku parliament].
+assist education. Despite being partly of fully funded by the [itti
+government] or [itti parliament], the education is not owned by
+[itti government] or [itti parliament].
 
 <br>
 <br>
@@ -10639,7 +10859,7 @@ Class sizes are determined by practicality (For example, if it's too fa to expec
 
 In theory, anyone is allowed in a class as there are no class size
 limits. This means that parents can go to classes. In fact, they are
-encouraged to do so. As with other things in the [Land of Ukku]
+encouraged to do so. As with other things in the [Land of itti]
 transparency is essential. It is important for people to observe freely,how their fellow citizens are taught during their education.
 
 
@@ -10743,7 +10963,7 @@ have otherwise, have happened, when closed doors exist.
 <br>
 
 
-<b>   The subjects in the [Land of Ukku] (M11)</b>
+<b>   The subjects in the [Land of itti] (M11)</b>
 
 
 <br>
@@ -10762,7 +10982,7 @@ their studies by following an inflexible, compulsory ,curriculum.
 <br>
 
 
-Onlylater are they be allowed more freedom as to which paths they wish to specialize in) in the [Land of Ukku], the start of the education is determined by small short courses, which they are free to choose andexperiment in. Only later, after having experienced different areas, are they giving the option to narrow it down and have a more focused
+Onlylater are they be allowed more freedom as to which paths they wish to specialize in) in the [Land of itti], the start of the education is determined by small short courses, which they are free to choose andexperiment in. Only later, after having experienced different areas, are they giving the option to narrow it down and have a more focused
 curriculum. 
 
 
@@ -11052,19 +11272,19 @@ chickens in each box, how many chickens are their in total)
 <br>
 
 
-6) the [Ukku Language]
+6) the [itti Language]
 
 <br>
 <br>
 
 
--all rules of grammar that exist in the [Ukku Language]
+-all rules of grammar that exist in the [itti Language]
 
 <br>
 <br>
 
 
--all official non-chainging words in the [Ukku Language] 
+-all official non-chainging words in the [itti Language] 
 
 <br>
 <br>
@@ -11076,14 +11296,14 @@ chickens in each box, how many chickens are their in total)
 <br>
 
 
--the [Ukku Language] has two ways of repersenting numbers. One way is the 'click' sound based system and the other way is a convertion of normal words into numbers. For example, 579 might be hotel. They students need to learn this system for remembering large numbers (e.g. 15 digit number) as to convert them into simple sentences "the hotel driver lost the monster shoe". 
+-the [itti Language] has two ways of repersenting numbers. One way is the 'click' sound based system and the other way is a convertion of normal words into numbers. For example, 579 might be hotel. The students need to learn this system for remembering large numbers (e.g. 15 digit number) as to convert them into simple sentences "the hotel driver lost the monster shoe". 
 
 
 <br>
 <br>
 
 
-Then they can use theis system to deal with startistic and calculations dealing with excessively large numbers and also to make sence of factual reports that make use of many numbers (as can be seen for example in the sectiopn of this document describing how the [Ukku goverment]s and Ukku parliament] work)
+Then they can use this system to deal with startistic and calculations dealing with excessively large numbers and also to make sence of factual reports that make use of many numbers (as can be seen for example in the sectiopn of this document describing how the [itti goverment]s and itti parliament] work)
 
 
 <br>
@@ -11091,7 +11311,7 @@ Then they can use theis system to deal with startistic and calculations dealing 
 
 
 
--the [Ukku Language] in different senses (the [Ukku Language] is
+-the [itti Language] in different senses (the [itti Language] is
 normal spoken and listened to and therefore is normally auditory.
 However, the language can be represented in other senses as well [I.e
 smell, touch, sight etc]. 
@@ -11472,7 +11692,7 @@ different cultures throughout history
 <br>
 
 
-8) [Land of Ukku] laws
+8) [Land of itti] laws
 
 
 <br>
@@ -11540,7 +11760,7 @@ to look up the big spending of the government and big businesses.
 <br>
 
 
--to think in the difference scenes of the [Ukku Language] (e.g. smell
+-to think in the difference scenes of the [itti Language] (e.g. smell
 touch etc) and to be able to think about two things at once (or at leas to try to)
 
 <br>
@@ -11649,7 +11869,7 @@ touch etc) and to be able to think about two things at once (or at leas to try t
 
 
 In addition to all of the above compulsory [lessons] and [subjects],
-students need to do at least 3 non compulsory [subjects] and every 900[Ukku day]s need to do at least 5 non compulsory [lessons].
+students need to do at least 3 non compulsory [subjects] and every 900[itti day]s need to do at least 5 non compulsory [lessons].
 
 
 <br>
@@ -11823,14 +12043,14 @@ have for you
 
 Following on the belief that, political technology political systems
 need to be improved upon by a constant process and that as soon as
-systems are put in place, the systems will resist any progress made tothese systems: built into the foundation of the [Land of Ukku] is an
+systems are put in place, the systems will resist any progress made tothese systems: built into the foundation of the [Land of itti] is an
 idea of constant revolutions. This is intended to aid progress. 
 
 <br>
 <br>
 
 
-Any society that exists as a breaks away from the [Land of Ukku], may ormay not have this ideal. However, in the [Land of Ukku] itself,
+Any society that exists as a breaks away from the [Land of itti], may ormay not have this ideal. However, in the [Land of itti] itself,
 this is a fundamental part of the new society. 
 
 <br>
@@ -11851,7 +12071,7 @@ manner and must allow the society to destroy its self.
 <br>
 
 
-Unlike with conventional revolutions, where the objective of running a new system and creating a new system is different: the idea behind the [Land of Ukku] is to ensure that political change is a fundamental part of that existing system. Before one change ends, another changewould have already began.
+Unlike with conventional revolutions, where the objective of running a new system and creating a new system is different: the idea behind the [Land of itti] is to ensure that political change is a fundamental part of that existing system. Before one change ends, another changewould have already began.
 
 <br>
 <br>
@@ -11901,7 +12121,7 @@ community.
 <br>
 
 
-This is not to any fault of their own. Any new state lacks the historyneeded to prove it's own credibility. The [Land of Ukku] not only willbe a new state, but a state that works fundamentally differently to any other country in existence or that has existed previously. 
+This is not to any fault of their own. Any new state lacks the historyneeded to prove it's own credibility. The [Land of itti] not only willbe a new state, but a state that works fundamentally differently to any other country in existence or that has existed previously. 
 
 
 <br>
@@ -11922,7 +12142,7 @@ By it's nature, it is a constantly changing entity, as one revelation occurs, be
 <br>
 
 
-The [Land of Ukku] will need to accept this disregard as a constant
+The [Land of itti] will need to accept this disregard as a constant
 reality. The state has a responsibility to its citizens, to work around the restrictions imposed by such a hostile international community.
 
 <br>
@@ -11943,7 +12163,7 @@ In order to mitigate against this chaos, their needs to be strong existing syste
 
 
 If laws may be changed, without prior notice, it will create panic.
-Therefore, if the [Land of Ukku] learns how to improve on it's systems, without creating disruption: then the international community will reward it with trade and business. However if it fails, then the international community will punish it, until it finally learns.
+Therefore, if the [Land of itti] learns how to improve on it's systems, without creating disruption: then the international community will reward it with trade and business. However if it fails, then the international community will punish it, until it finally learns.
 
 
 <br>
@@ -12001,7 +12221,7 @@ This is done to test the impact of changes on a small scale, before chainging ar
 <br>
 
 
-With the creation of the [Land of Ukku] comes the need to start the
+With the creation of the [Land of itti] comes the need to start the
 revolution. 
 
 
@@ -12009,7 +12229,7 @@ revolution.
 <br>
 
 
-The first goal of the the [Ukku government] and [Ukku
+The first goal of the the [itti government] and [itti
 Parliament] is to get the country up and running, to ensure that the
 country and government is organised by the rules and structures
 mentioned in this document, to ensure the [non governmental club]s ar
@@ -12034,7 +12254,7 @@ There are 13 steps in this process
 <br>
 
 
-1) [Ukku Parliament] to agree on deadlines for each of the following
+1) [itti Parliament] to agree on deadlines for each of the following
 stages of the revolution below
 
 
@@ -12042,15 +12262,15 @@ stages of the revolution below
 <br>
 
 
-2) [Ukku Parliament] needs to set up public debates and discussions, to discuss suggestions of how the [Land of Ukku] is to evolve and to get participating from the [non governmental club coalition]s (who decide to participate) to participate in the mater as well.
+2) [itti Parliament] needs to set up public debates and discussions, to discuss suggestions of how the [Land of itti] is to evolve and to get participating from the [non governmental club coalition]s (who decide to participate) to participate in the mater as well.
 
 <br>
 <br>
 
 
-3) from these talks, proposals are made by the [Ukku Parliament] and th [non governmental club coalition]s who decide to participate. The
+3) from these talks, proposals are made by the [itti Parliament] and th [non governmental club coalition]s who decide to participate. The
 final decision of which of these to include and not to include, is
-decided by the [Ukku Parliament]
+decided by the [itti Parliament]
 
 
 <br>
@@ -12058,14 +12278,14 @@ decided by the [Ukku Parliament]
 
 
 4) together with [non governmental club coalition]s who decide to
-participate and the public, [Ukku Parliament] plan how tests for each
+participate and the public, [itti Parliament] plan how tests for each
 will be done, where they will be done and when they will be done.
 
 <br>
 <br>
 
 
-Both [Ukku Parliament] and [non governmental club coalition]s have
+Both [itti Parliament] and [non governmental club coalition]s have
 to be in agreement
 
 <br>
@@ -12073,7 +12293,7 @@ to be in agreement
 
 
 5) together with [non governmental club coalition]s who decide to
-participate and the public, [Ukku Parliament] imperilment these test.
+participate and the public, [itti Parliament] imperilment these test.
 They have to strictly follow the rules that have been agreed on beforehand to test these
 
 <br>
@@ -12089,7 +12309,7 @@ agreement
 
 
 6) together with [non governmental club coalition]s who decide to
-participate and the public, [Ukku Parliament] decides which system to
+participate and the public, [itti Parliament] decides which system to
 choose or a hybrid system if need be. Also they decide if any
 improvements are needed.
 
@@ -12105,7 +12325,7 @@ agreement
 
 
 7) together with [non governmental club coalition]s who decide to
-participate and the public, [Ukku Parliament] decide if further
+participate and the public, [itti Parliament] decide if further
 testing is needed. 
 
 
@@ -12127,7 +12347,7 @@ If so, they also need to justify why they are needed. Both Parliament and [non g
 
 
 Together with [non governmental club coalition]s who decide to
-participate and the public, [Ukku Parliament] creates rules/steps to
+participate and the public, [itti Parliament] creates rules/steps to
 follow to implement/transition into the new system and also sets
 deadlines for each step
 
@@ -12169,7 +12389,7 @@ However, true power at this stage still lies with the old government to step in 
 
 
 12) the new government/parliament needs to set up public debates and
-discussions to discuss suggestions on how the [Land of Ukku] should
+discussions to discuss suggestions on how the [Land of itti] should
 evolve and to get participating from the [non governmental club
 coalition]s (who decide to participate) to participate in the mater aswell.
 
@@ -12177,7 +12397,7 @@ coalition]s (who decide to participate) to participate in the mater aswell.
 <br>
 
 
-13) from these talks, proposals are made by the [Ukku Parliament] and the [non governmental club coalition]s who decide to participate.
+13) from these talks, proposals are made by the [itti Parliament] and the [non governmental club coalition]s who decide to participate.
 
 <br>
 <br>
@@ -12203,7 +12423,7 @@ public participation and public accountability needs to be ensured.
 <br>
 
 
-Tomitigate the risk of abuse of power from either the [Ukku Parliament] or the [non governmental club coalition]s, the public can use the
+Tomitigate the risk of abuse of power from either the [itti Parliament] or the [non governmental club coalition]s, the public can use the
 threat of the right to self determination or in more serious situations,the threat to [initiate a revolution]. Both of these are discussed
 below in the document.
 
@@ -12239,7 +12459,7 @@ technicality of getting more votes, of whatever finalises the decision.
 <br>
 
 
-It is the job of [Ukku parliament] to create and maintain a list of
+It is the job of [itti parliament] to create and maintain a list of
 all countries (independent territory's with the ability to make and
 enforce their own laws) and states (cities, states etc, territory's
 within the jurisdiction of another territory that can still make and
@@ -12274,20 +12494,20 @@ California isn't a country but is able to make it's own laws and decisions. Ther
 <br>
 
 
-The [Land of Ukku] has the right to sell it's sovereign territory to
+The [Land of itti] has the right to sell it's sovereign territory to
 any of the recognised countries and states mentioned on the list above.
 
 
 <br>
 <br>
 
-If a country/state is not on this list, then the [Land of Ukku] cannotlegally sell it's sovereign land to them.
+If a country/state is not on this list, then the [Land of itti] cannotlegally sell it's sovereign land to them.
 
 
 <br>
 <br>
 
-Negotiations take place between the 3 [Ukku government]s and the
+Negotiations take place between the 3 [itti government]s and the
 state/country wishing to buy the land. They will lay down their feelings about what is happening. Only once all three of them agree to proceed, can the process for selling land, officially begin. The process has 9 stages, listed below.
 
 <br>
@@ -12300,7 +12520,7 @@ Stage 1
 <br>
 
 
-[Ukku parliament] and the country/state in question negotiate a price.
+[itti parliament] and the country/state in question negotiate a price.
 <br>
 <br>
 
@@ -12392,7 +12612,7 @@ Stage 6
 <br>
 
 
-All citizens of the [Land of Ukku] (regardless of whether they live inthe [Land of Ukku] or have even been to it) can opt into a vote. Two
+All citizens of the [Land of itti] (regardless of whether they live inthe [Land of itti] or have even been to it) can opt into a vote. Two
 votes are held for this and the votes need to be at least 100 days apartfrom each other.
 
 <br>
@@ -12427,7 +12647,7 @@ cannot be met, then legally speaking, the land cannot be sold.
 
 Due to the fact that sovereign territory can only be sold to a
 pre-existing country, those who wish to break away from the [Land of
-Ukku] cannot legally do it by buying land. However, there is another
+itti] cannot legally do it by buying land. However, there is another
 legal way in which to break away from the main state.
 
 <br>
@@ -12461,24 +12681,24 @@ The next step is purely financial, one needs to pay for 3 costs
 
 
 They can opt out of this cost but then all the public land belongs to
-the [Land of Ukku] and distribution of their land is only within the
+the [Land of itti] and distribution of their land is only within the
 land they bought. For example, roads existing within their territory,
-will belong to the [Land of Ukku] as part of the sovereign territory
-of the [Land of Ukku].
+will belong to the [Land of itti] as part of the sovereign territory
+of the [Land of itti].
 
 
 <br>
 <br>
 
 
-3. they need to pay for the taxes that would be received on the land which they own. In order to do this they have two options. The first would be to expand the territorial borders of Ukku with land of equal or greater
+3. they need to pay for the taxes that would be received on the land which they own. In order to do this they have two options. The first would be to expand the territorial borders of itti with land of equal or greater
 value. 
 
 <br>
 <br>
 
 
-Hence give land to Ukku where the current tax is equal. The second however would be to give to the [Land of Ukku] real-estate from outside the [Land of Ukku], that is currently generating 30 times or more the value in rental income, of what that tax for this initial land is.
+Hence give land to itti where the current tax is equal. The second however would be to give to the [Land of itti] real-estate from outside the [Land of itti], that is currently generating 30 times or more the value in rental income, of what that tax for this initial land is.
 
 <br>
 <br>
@@ -12490,7 +12710,7 @@ They can temporarily or permanently opt out of this by, still paying th governme
 <br>
 
 
-However, this wil mean that they wouldn't truly be independent, as the [Land of Ukku] has the right to take the land from them, if they ever stop paying this tax. At any point however, they can become fully independent by the 2 methods.
+However, this wil mean that they wouldn't truly be independent, as the [Land of itti] has the right to take the land from them, if they ever stop paying this tax. At any point however, they can become fully independent by the 2 methods.
 
 
 <br>
@@ -12510,7 +12730,7 @@ The greater one of these two would be taken as the value. This is to prevent peo
 
 
 Even after independence, all resources, gold, water, wind, sun light,
-etc belong to the [Land of Ukku], and not to the newly formed state.
+etc belong to the [Land of itti], and not to the newly formed state.
 It is only by further agreements between both parties, that the new
 state can gain full access to it's own resources. 
 
@@ -12518,12 +12738,12 @@ state can gain full access to it's own resources.
 <br>
 
 
-However, in all other means, the land is independent. Once the [Land of Ukku] has granted the newly formed state the ability to use it's own resources, then the [Land of Ukku] no longer has access to them.
+However, in all other means, the land is independent. Once the [Land of itti] has granted the newly formed state the ability to use it's own resources, then the [Land of itti] no longer has access to them.
 
 <br>
 <br>
 
-The costs to be paid back for Independence is the standard but is not a absolute. If the [Land of Ukku] decides to grant grace to the new
+The costs to be paid back for Independence is the standard but is not a absolute. If the [Land of itti] decides to grant grace to the new
 state, they might write off expenses that need to be paid back for
 independence or settle for a lower amount. However, transparency needsto exist and public debate. Without these, the grace for self
 determination can be used by the state as a means to implement
@@ -12539,7 +12759,7 @@ To ensure stability in the newly created state, full independence cannothappen s
 <br>
 
 
-first 90 [Ukku day]s of existing, the society has the right to it's
+first 90 [itti day]s of existing, the society has the right to it's
 own government (if it even has one). This government may have
 international relations like any government would.
 
@@ -12547,22 +12767,22 @@ international relations like any government would.
 <br>
 
 
-second 90 [Ukku day]s has the ability to collect it's own taxes
+second 90 [itti day]s has the ability to collect it's own taxes
 
 <br>
 <br>
 
 
-third 90 [Ukku day]s has the ability to make it's own laws on top of
-already existing laws. No new laws made in the [Land of Ukku] apply,
+third 90 [itti day]s has the ability to make it's own laws on top of
+already existing laws. No new laws made in the [Land of itti] apply,
 only the old ones set before the state declared independence.
 
 <br>
 <br>
 
 
-fourth 90 [Ukku day]s has the ability to choose to not follow the law
-in the [Land of Ukku] and will not need to pay any taxes (except the
+fourth 90 [itti day]s has the ability to choose to not follow the law
+in the [Land of itti] and will not need to pay any taxes (except the
 property tax if not completely paid off)
 
 <br>
@@ -12575,8 +12795,8 @@ firth 90 days can enforce it's own laws. At this point is either fullyindependen
 <br>
 
 
-At any point, the new state can be canceled and go back to being part o the [Land of Ukku], except when it is both fully independent and it
-has fully paid off it's property tax. Then the [Land of Ukku] has no
+At any point, the new state can be canceled and go back to being part o the [Land of itti], except when it is both fully independent and it
+has fully paid off it's property tax. Then the [Land of itti] has no
 legal obligation to retake the land back, as it's own.
 
 <br>
@@ -12627,8 +12847,8 @@ the rulers and lists it's demands afterwards.
 <br>
 
 
-For example, the [Ukku
-Parliament] had acted illegally based on the rules governing the [Landof Ukku] and therefore they wish that they are replaced, or, an old
+For example, the [itti
+Parliament] had acted illegally based on the rules governing the [Landof itti] and therefore they wish that they are replaced, or, an old
 government may not want to give up power to the new government and
 therefor they demand that they do so. Whatever the case is, this will
 result in talks between the rulers and the opposing party. 
@@ -12653,7 +12873,7 @@ be 1'800 people attempting to initiate it and they need to be within 30 meters d
 
 
 
-What this will do, is to allow all the [revolutionary equipment] allocated to them, to be used after 1 [Ukku day] after being activated. All the individuals who attempted to [initiate a revolution] will be public knowledge, accessible to anyone before an [initiate a revolution] occurs.
+What this will do, is to allow all the [revolutionary equipment] allocated to them, to be used after 1 [itti day] after being activated. All the individuals who attempted to [initiate a revolution] will be public knowledge, accessible to anyone before an [initiate a revolution] occurs.
 
 <br>
 <br>
@@ -12718,7 +12938,7 @@ re-occurring is likely. This is true even for times where it may appear unlikely
 
 
 [revolutionary training] is a 10 day program that occurs once every
-900 [Ukku day]s. Attendance is compulsory, except for those who pay a
+900 [itti day]s. Attendance is compulsory, except for those who pay a
 fee to gain a license, to be exempt from this training. The money theypay, must be spent on [revolutionary training], the process to
 [initiate a revolution] and [revolutionary equipment]. 
 
@@ -12727,7 +12947,7 @@ fee to gain a license, to be exempt from this training. The money theypay, must 
 <br>
 
 
-As mentioned previously in the document, citizens need to give 20 [Ukku day]s out of 900 [Ukku day]s to the government, where the first is governmental training and the second is national service (e.g. police, etc). You can opt out of either one of these, but this requires that you pay a licens fee. 
+As mentioned previously in the document, citizens need to give 20 [itti day]s out of 900 [itti day]s to the government, where the first is governmental training and the second is national service (e.g. police, etc). You can opt out of either one of these, but this requires that you pay a licens fee. 
 
 <br>
 <br>
@@ -12836,14 +13056,14 @@ revolution] for extremist reasons (such as Islamic extremists or communist organ
 
 
 10) how to [initiate a revolution] when another outside force tries t
-attack the people living in the [Land of Ukku]
+attack the people living in the [Land of itti]
 
 <br>
 <br>
 
 
 In order to protect against those abusing their power to [initiate a
-revolution], a full [Ukku day] is required. During this time, other
+revolution], a full [itti day] is required. During this time, other
 citizens are warned of this and can [initiate a revolution] themselves. 
 
 
@@ -12851,7 +13071,7 @@ citizens are warned of this and can [initiate a revolution] themselves.
 <br>
 
 
-Then after that [Ukku day], all those who [initiate a revolution], will have access to [revolutionary equipment] at the same time. This is to prevent one group having access to it and using it against another group, that is defenseless.
+Then after that [itti day], all those who [initiate a revolution], will have access to [revolutionary equipment] at the same time. This is to prevent one group having access to it and using it against another group, that is defenseless.
 
 
 <br>
@@ -12864,8 +13084,60 @@ The last thing that citizens are reminded of at the end of their [revolutionary 
 
 
 
+<!-- Return to TOC button -->
+<style>
+  #return-toc-btn {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9999;
+    background: #0b7dda;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 15px 20px;
+
+<!-- Bookworm -->
+
+
+
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform .12s ease, opacity .12s ease;
+  }
+  #return-toc-btn:hover { transform: translateY(-2px); }
+  #return-toc-btn:active { transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce){ #return-toc-btn { transition: none; } }
+</style>
 
 <button id="return-toc-btn" aria-label="Return to table of contents">table2</button>
+
+<script>
+  (function(){
+    const btn = document.getElementById('return-toc-btn');
+    function scrollToTOC(){
+      const target = document.getElementById('table-of-contents') || document.documentElement;
+      if ('scrollBehavior' in document.documentElement.style) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        // fallback
+        window.scrollTo(0, 0);
+      }
+    }
+    btn.addEventListener('click', scrollToTOC);
+
+    // Optional: hide button when already near top
+    function toggleVisibility(){
+      const threshold = 200;
+      if (window.scrollY > threshold) btn.style.opacity = '1';
+      else btn.style.opacity = '0.35';
+    }
+    toggleVisibility();
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
+  })();
+</script>
+
 
 
 
@@ -12893,7 +13165,36 @@ The last thing that citizens are reminded of at the end of their [revolutionary 
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Back to Top Button</title>
+  <style>
+    /* Button style */
+    #backToTop {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      padding: 30px 15px;
+      background: #013898d4;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
 
+    #backToTop:focus {
+      outline: 3px solid #005a9e;
+      outline-offset: 2px;
+    }
+
+    /* Optional: hide until user scrolls down 200px */
+    #backToTop.hidden {
+      display: none;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
 </head>
 <body>
 
@@ -12905,15 +13206,29 @@ The last thing that citizens are reminded of at the end of their [revolutionary 
   <button id="backToTop" class="hidden" aria-label="Scroll to top">
     table1
     <br>
-    
+    .
   </button>
 
+  <script>
+    const btn = document.getElementById('backToTop');
+
+    // Show button only after scrolling down a bit
+    window.addEventListener('scroll', () => {
+      btn.classList.toggle('hidden', window.scrollY < 200);
+    });
+
+    // Scroll to top when clicked
+    btn.addEventListener('click', () => {
+      // Modern smooth scroll
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Fallback for very old browsers (uncomment if needed)
+      // window.scrollTo(0, 0);
+    });
+
+    // Allow Enter/Space to activate if focused (button already supports this by default)
+  </script>
 </body>
-
-
-
-
-
 </html>
 
 
@@ -13026,7 +13341,7 @@ To sum up, it is a checklist/sheet where one states the sufferings that one wish
 <br>
 
 
-In the new language that this society wishes to create, [Ukku language], there exists certain sounds that are always present at the start of a word. 
+In the new language that this society wishes to create, [itti language], there exists certain sounds that are always present at the start of a word. 
 
 <br>
 <br>
@@ -13138,7 +13453,7 @@ also needs to be made to be the official language of the new state.
 <br>
 
 
-In the new society every citizen has the right to housing. The extent of this benefit is purely determined by cost and what the [Ukku government]s and [Ukku parliament] decide on. However, most likely these housing units will have a net positive on the economy and will be low cost hostel units.
+In the new society every citizen has the right to housing. The extent of this benefit is purely determined by cost and what the [itti government]s and [itti parliament] decide on. However, most likely these housing units will have a net positive on the economy and will be low cost hostel units.
 
 <br>
 <br>
@@ -13202,7 +13517,7 @@ are expected to live in these facilities.
 <br>
 
 
-In the new official language of the state, the [Ukku language], sounds
+In the new official language of the state, the [itti language], sounds
 are divided into different categories by how they form together, to form syllables. 
 
 <br>
@@ -13258,13 +13573,13 @@ resorted to as a last resort, when all else fails .
 <br>
 
 
-[Land of Ukku]
+[Land of itti]
 
 <br>
 <br>
 
 
-The [Land of Ukku] is the name giving to the new society that this document wishes to create.
+The [Land of itti] is the name giving to the new society that this document wishes to create.
 
 <br>
 <br>
@@ -13348,7 +13663,7 @@ This is a coalition that is formed between [non governmental club]'s and is lega
 <br>
 
 
-These are [seat]s in the [Ukku parliament]. [permanent seat]s are [seat]s that do not change which of the three [Ukku government]s owns them or that has some minor control over them and can be used once per every vote.
+These are [seat]s in the [itti parliament]. [permanent seat]s are [seat]s that do not change which of the three [itti government]s owns them or that has some minor control over them and can be used once per every vote.
 
 
 <br>
@@ -13435,7 +13750,7 @@ Citizens either need to pay a fee to get a permit to be exempt from [revolutiona
 <br>
 
 
-A [seat] is equivalent to a vote in the [Ukku parliament]. The number of [seat]s one has, determines the number of votes in which they can use to vote on a decision.
+A [seat] is equivalent to a vote in the [itti parliament]. The number of [seat]s one has, determines the number of votes in which they can use to vote on a decision.
 
 
 <br>
@@ -13473,8 +13788,8 @@ studying that [subject]. For example, once you learned how to do
 <br>
 
 
-These are [seat]s in the [Ukku parliament]. [temporary seat]s are [seat]s that change which [Ukku government] votes with them based on
-the vote. During one vote they may belong to one of the [Ukku government]s and then to another [Ukku government] during the next
+These are [seat]s in the [itti parliament]. [temporary seat]s are [seat]s that change which [itti government] votes with them based on
+the vote. During one vote they may belong to one of the [itti government]s and then to another [itti government] during the next
 vote. These [seat]s can be used once per every vote.
 
 <br>
@@ -13484,48 +13799,14 @@ vote. These [seat]s can be used once per every vote.
 <br>
 
 
-[Ukku day]
+[itti day]
 
 
 <br>
 <br>
 
 
-An [Ukku day] is 30 hours long and is the equivalent of a day used in the new society. In the new society, time is determined by [Ukku days] instead of normal 24 hour days.
-
-
-<br>
-<br>
-
-
-<br>
-<br>
-
-
-[Ukku Language]
-
-<br>
-<br>
-
-
-The new society has one official language and that language is a conlang. The name giving to this language is the [Ukku Language].
-
-
-<br>
-<br>
-
-<br>
-<br>
-
-
-[Ukku Year]
-
-
-<br>
-<br>
-
-
-900 [Ukku day]s equals a [Ukku Year]
+An [itti day] is 30 hours long and is the equivalent of a day used in the new society. In the new society, time is determined by [itti days] instead of normal 24 hour days.
 
 
 <br>
@@ -13536,13 +13817,31 @@ The new society has one official language and that language is a conlang. The na
 <br>
 
 
-[Ukku government]
+[itti Language]
 
 <br>
 <br>
 
 
-The [Ukku government] refers to the 3 [Ukku government]s that exist in the new society. The new society is divided into 3 time zones and each time zone has it's own [Ukku government]. They are the governments that run the country.
+The new society has one official language and that language is a conlang. The name giving to this language is the [itti Language].
+
+
+<br>
+<br>
+
+<br>
+<br>
+
+
+[itti Year]
+
+
+<br>
+<br>
+
+
+900 [itti day]s equals a [itti Year]
+
 
 <br>
 <br>
@@ -13552,14 +13851,30 @@ The [Ukku government] refers to the 3 [Ukku government]s that exist in the new s
 <br>
 
 
-[Ukku parliament]
+[itti government]
 
 <br>
 <br>
 
 
-The [Ukku parliament] is a political organisation that allows the 3
-[Ukku government]s to make joined decisions where necessary.
+The [itti government] refers to the 3 [itti government]s that exist in the new society. The new society is divided into 3 time zones and each time zone has it's own [itti government]. They are the governments that run the country.
+
+<br>
+<br>
+
+
+<br>
+<br>
+
+
+[itti parliament]
+
+<br>
+<br>
+
+
+The [itti parliament] is a political organisation that allows the 3
+[itti government]s to make joined decisions where necessary.
 
 <br>
 <br>
@@ -13576,18 +13891,165 @@ The [Ukku parliament] is a political organisation that allows the 3
 <br>
 
 
-These are [seat]s in the [Ukku parliament] that cannot be used once per every vote, but instead once after a certain number of votes, after being used previously.
+These are [seat]s in the [itti parliament] that cannot be used once per every vote, but instead once after a certain number of votes, after being used previously.
 
 
 In other words, after they have been used, one needs to wait for a few votes to pass before they are allowed to be used
 again.
 
 
+    </div>
+
+    <script>
+        const popup = document.getElementById('definition-popup');
+
+        function getDefsText() {
+            const defsElement = document.getElementById('definition-list');
+            if (defsElement) {
+                return defsElement.textContent;
+            }
+            return ""; 
+        }
+
+        // ------------------------------------------------------------------
+        // THE FIXED getDefinition FUNCTION (No Colon required)
+        // ------------------------------------------------------------------
+        function getDefinition(term, defsText) {
+            const escapedTerm = term.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\xxxxxxxxxxxxxxxxxxx
 
 
 
+zzzzzzzzzzzzzzzzzzz');
 
-xxxxxxxxx       
+            // FIX: Replaced ': *' with '\\s+'
+            // \\s+ : matches one or more whitespace characters (including newlines)
+            // This allows the definition to start on a new line without a colon.
+            const regex = new RegExp(
+                '\\[ *' + escapedTerm + ' *\\]\\s+([\\s\\S]*?)(?=\\n\\[|$)',
+                'im'
+            );
+
+            const match = defsText.match(regex);
+            
+            return match ? match[1].trim() : null;
+        }
+
+        // Helper to display the pop-up (Updated to convert \n to <br> for rendering)
+        function showPopup(def, linkElement) {
+            const rect = linkElement.getBoundingClientRect();
+            
+            // Set position relative to the clicked link
+            popup.style.left = (window.scrollX + rect.left) + 'px';
+            popup.style.top = (window.scrollY + rect.bottom + 5) + 'px';
+
+            // Convert newlines in the plain-text definition to <br> tags for formatting
+            const formattedDef = def.replace(/\n/g, '<br>');
+
+            document.getElementById('popup-content').innerHTML = `<strong>${linkElement.textContent}:</strong><br>${formattedDef}`;
+            
+            // Display
+            popup.style.display = 'block';
+            popup.setAttribute('data-current-term', linkElement.dataset.term);
+        }
+
+        // Helper to hide the pop-up
+        function hidePopup() {
+            popup.style.display = 'none';
+            popup.removeAttribute('data-current-term');
+        }
+
+        // The function that wraps bracketed terms in <span> elements (Unchanged)
+        function wrapBracketedTerms() {
+            const regex = /(\[[^\]]+\])/g;
+
+            const walker = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_TEXT,
+                { 
+                    acceptNode: function(node) {
+                        if (node.parentNode.matches('script, #definition-popup *, #definition-list *')) {
+                            return NodeFilter.FILTER_REJECT;
+                        }
+                        return NodeFilter.FILTER_ACCEPT;
+                    }
+                },
+                false
+            );
+
+            const textNodes = [];
+            let node;
+            while (node = walker.nextNode()) {
+                textNodes.push(node);
+            }
+
+            textNodes.forEach(textNode => {
+                const text = textNode.nodeValue;
+                const parent = textNode.parentNode;
+                const fragment = document.createDocumentFragment();
+                let lastIndex = 0;
+
+                regex.lastIndex = 0;
+                let match;
+                
+                while ((match = regex.exec(text)) !== null) {
+                    if (match.index > lastIndex) {
+                        fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                    }
+
+                    const link = document.createElement('span');
+                    link.className = 'term-link';
+                    link.dataset.term = match[0].slice(1, -1).trim(); 
+                    link.textContent = match[0];
+                    fragment.appendChild(link);
+
+                    lastIndex = regex.lastIndex;
+                }
+
+                if (lastIndex < text.length) {
+                    fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+                }
+
+                if (fragment.childNodes.length > 0) {
+                    parent.replaceChild(fragment, textNode);
+                }
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            wrapBracketedTerms();
+            const defsText = getDefsText(); 
+
+            document.querySelectorAll('.term-link').forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    
+                    const term = this.dataset.term; 
+                    const def = getDefinition(term, defsText);
+
+                    if (def) {
+                        if (popup.style.display === 'block' && popup.getAttribute('data-current-term') === term) {
+                            hidePopup();
+                        } else {
+                            showPopup(def, this);
+                        }
+                    } else {
+                        alert('Definition not found for : ' + term + ' : \n \n Sometimes this happens. \n \n Please look for the same term in another section of this document and click it. That should resolve the issue. Thanks :-)'); 
+                    }
+                });
+            });
+            
+            // Hide pop-up if user clicks anywhere else
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('.term-link') && !event.target.closest('#definition-popup')) {
+                    hidePopup();
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
         
     </div>
 
